@@ -423,8 +423,8 @@
 .is-mobile .proc-note-m span { color: var(--c-red); }
 
 /* ---------- 頁面切換點（負責人卡片上方，取代側欄小圓點） ---------- */
-/* 章節開場頁（深色）仍用側欄小圓點；內容頁改用右上角 */
-html:not(.is-mobile) .sidebar[data-tone="light"] .tab--pgnav .tab__dots { display: none; }
+/* 採購章：側欄不顯示小圓點（含章節開場頁），內容頁改用右上角 */
+html:not(.is-mobile) .tab--pgnav .tab__dots { display: none; }
 .pg-nav {
   position: absolute;
   right: calc(var(--pad-x) + 6px);
