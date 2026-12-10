@@ -216,6 +216,11 @@
         <p class="t-label head__label fx">CHAPTER ${ch.no}<span class="head__en"><span class="head__sep"></span>${esc(s.en)}</span><span class="head__sep"></span>P.${pad(i + 1)}</p>
         <h1 class="t-h2 head__title split">${esc(s.title)}</h1>
       </header>
+      <nav class="pg-nav fx" aria-label="本單元頁面">
+        ${D.slides.map((x, p) => (p > 0 && x.ch === s.ch ? p : -1)).filter((p) => p >= 0)
+          .map((p) => `<button type="button" class="pg-nav__dot${p === i ? " is-here" : p < i ? " is-seen" : ""}" data-go="${p}" aria-label="第 ${p + 1} 頁"${p === i ? ' aria-current="page"' : ""}><span class="num">${pad(p + 1)}</span></button>`)
+          .join("")}
+      </nav>
       <aside class="owner-chip fx" aria-label="本頁負責人：${esc(name)}">
         <span class="t-label">IN CHARGE<span class="owner-chip__zh">負責人</span></span>
         <b>${esc(name)}</b>

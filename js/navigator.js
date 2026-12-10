@@ -81,6 +81,12 @@
 
   Sidebar.build((n) => go(n));
 
+  // 採購頁右上角的頁面切換點
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest(".pg-nav [data-go]");
+    if (b) go(Number(b.dataset.go));
+  });
+
   const start = () => jumpTo(fromHash());
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(start);
   else start();
