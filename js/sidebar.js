@@ -34,7 +34,7 @@
         ${D.chapters
           .map(
             (c, k) => `
-          <li class="tab${D.slides.some((s) => s.ch === k && s.type === "proc") ? " tab--pgnav" : ""}" data-ch="${k}">
+          <li class="tab" data-ch="${k}">
             <button class="tab__btn" data-jump="${pagesOf[k][0]}" aria-label="第 ${c.no} 單元：${c.zh}">
               <span class="tab__ring" aria-hidden="true"></span>
               <span class="tab__name">${c.zh}</span>

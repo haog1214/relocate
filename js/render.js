@@ -47,6 +47,15 @@
       </aside>`;
   }
 
+  /* 右上角頁面切換點：本單元每一頁一顆，目前頁為紅色膠囊（取代側欄小圓點） */
+  function pgNav(s, i) {
+    const pages = D.slides.map((x, p) => (p > 0 && x.ch === s.ch ? p : -1)).filter((p) => p >= 0);
+    return `
+      <nav class="pg-nav fx" aria-label="本單元頁面">
+        ${pages.map((p) => `<button type="button" class="pg-nav__dot${p === i ? " is-here" : p < i ? " is-seen" : ""}" data-go="${p}" aria-label="第 ${p + 1} 頁"${p === i ? ' aria-current="page"' : ""}><span class="num">${pad(p + 1)}</span></button>`).join("")}
+      </nav>`;
+  }
+
   function blobs(i, dark) {
     // 每頁位置略有不同，讓霧面玻璃後方有不一樣的色彩
     const v = i % 3;
@@ -179,6 +188,7 @@
         <h2 class="t-h2 split">${esc(ch.zh)}</h2>
         <p class="t-lead chapter__lead fx">${esc(s.lead || "")}</p>
       </div>
+      ${pgNav(s, i)}
       ${glass(s, i, true)}`;
   }
 
@@ -192,6 +202,7 @@
         <h2 class="t-h2 split">${esc(s.title)}</h2>
         <p class="t-lead end__lead fx">Q &amp; A</p>
       </div>
+      ${pgNav(s, i)}
       ${glass(s, i, false)}`;
   }
 
@@ -202,6 +213,7 @@
       ${blobs(i, false)}
       ${heading(s, i)}
       ${ph}
+      ${pgNav(s, i)}
       ${glass(s, i, false)}
       <p class="source fx">資料來源：待補（示意畫面）</p>`;
   }
@@ -216,11 +228,7 @@
         <p class="t-label head__label fx">CHAPTER ${ch.no}<span class="head__en"><span class="head__sep"></span>${esc(s.en)}</span><span class="head__sep"></span>P.${pad(i + 1)}</p>
         <h1 class="t-h2 head__title split">${esc(s.title)}</h1>
       </header>
-      <nav class="pg-nav fx" aria-label="本單元頁面">
-        ${D.slides.map((x, p) => (p > 0 && x.ch === s.ch ? p : -1)).filter((p) => p >= 0)
-          .map((p) => `<button type="button" class="pg-nav__dot${p === i ? " is-here" : p < i ? " is-seen" : ""}" data-go="${p}" aria-label="第 ${p + 1} 頁"${p === i ? ' aria-current="page"' : ""}><span class="num">${pad(p + 1)}</span></button>`)
-          .join("")}
-      </nav>
+      ${pgNav(s, i)}
       <aside class="owner-chip fx" aria-label="本頁負責人：${esc(name)}">
         <span class="t-label">IN CHARGE<span class="owner-chip__zh">負責人</span></span>
         <b>${esc(name)}</b>
