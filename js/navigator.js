@@ -97,6 +97,7 @@
   window.addEventListener(
     "wheel",
     (e) => {
+      if (window.DataRoom && DataRoom.isOpen()) return; // 補充資料面板開啟時，讓面板內容自行捲動
       e.preventDefault();
       const now = performance.now();
       const gap = now - lastWheel;
@@ -121,7 +122,7 @@
   /* ---------- 觸控 ---------- */
   let tx = 0, ty = 0, inScroll = false;
   window.addEventListener("touchstart", (e) => {
-    if (Sidebar.isOpen()) { tx = NaN; return; }
+    if (Sidebar.isOpen() || (window.DataRoom && DataRoom.isOpen())) { tx = NaN; return; }
     tx = e.touches[0].clientX;
     ty = e.touches[0].clientY;
     // 手機版採購頁內容可上下捲動：在內容區內只接受左右滑動換頁
@@ -141,6 +142,7 @@
   /* ---------- 鍵盤 ---------- */
   window.addEventListener("keydown", (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (window.DataRoom && DataRoom.isOpen()) return; // 面板內的按鍵由 js/dataroom.js 處理
     switch (e.key) {
       case "ArrowDown":
       case "ArrowRight":
@@ -168,7 +170,7 @@
 
   /* ---------- 滑鼠：玻璃微傾 ---------- */
   window.addEventListener("mousemove", (e) => {
-    if (cur === 0) return;
+    if (cur === 0 || (window.DataRoom && DataRoom.isOpen())) return;
     const nx = e.clientX / window.innerWidth - 0.5;
     const ny = e.clientY / window.innerHeight - 0.5;
     Motion.tilt(slideEls[cur], nx, ny);

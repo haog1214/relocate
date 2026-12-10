@@ -5,6 +5,8 @@
    - 改頁面：修改 slides 陣列，type 可用：
      cover / chapter / stats / statement / compare / timeline / qa / closing / end
      proc（第 10 章採購的實際內容頁，page: 1～4，版面寫在 js/proc.js）
+       data：右上角「DATA ROOM」按鈕，點擊展開書面報告的補充資料（data/proc-data.js）
+       k 可用 conditions／raci／clauses／pa，focus 為要標亮的條款名稱或 PA 編號
    - ch：所屬單元（對應 chapters 的索引，從 0 開始）
    ========================================================= */
 
@@ -59,10 +61,14 @@ window.DECK = {
     /* 19 */ { type: "chapter",   ch: 9, lead: "建立在地供應商評選與採購流程，穩定供應鏈。" },
     /* 20～23：採購四頁（同一單元，左右切換） */
     /* 20 */ { type: "proc", ch: 9, page: 1, en: "BUDGET & SOURCING",    title: "採購預算配置以設備與物料為重點", ghost: "BUDGET",
-               note: "自製檢具原始清單 83 套，預算暫列 84 套，差 1 套待資源計畫核對", source: PROC_SRC },
-    /* 21 */ { type: "proc", ch: 9, page: 2, en: "SELECTION & CONTRACT", title: "依技術能力評選廠商，按風險選擇合約", ghost: "CONTRACT", source: PROC_SRC },
-    /* 22 */ { type: "proc", ch: 9, page: 3, en: "FPIF & RISK",          title: "以付款上限與成本分攤控管採購風險", ghost: "FPIF", source: PROC_SRC },
+               note: "自製檢具原始清單 83 套，預算暫列 84 套，差 1 套待資源計畫核對", source: PROC_SRC,
+               data: [{ k: "pa", label: "預算拆分假設", focus: ["PA-19", "PA-20", "PA-14"] }, { k: "conditions", label: "九項採購條件" }] },
+    /* 21 */ { type: "proc", ch: 9, page: 2, en: "SELECTION & CONTRACT", title: "依技術能力評選廠商，按風險選擇合約", ghost: "CONTRACT", source: PROC_SRC,
+               data: [{ k: "conditions", label: "九項採購條件" }, { k: "raci", label: "採購 RACI" }] },
+    /* 22 */ { type: "proc", ch: 9, page: 3, en: "FPIF & RISK",          title: "以付款上限與成本分攤控管採購風險", ghost: "FPIF", source: PROC_SRC,
+               data: [{ k: "clauses", label: "共同合約條款", focus: ["逾期罰款／提前交貨獎勵", "運輸保險"] }, { k: "pa", label: "FPIF 假設", focus: ["PA-26", "PA-08"] }] },
     /* 23 */ { type: "proc", ch: 9, page: 4, en: "SCHEDULE & CONTROL",   title: "整合交期、驗收與付款，掌握採購進度", ghost: "CONTROL",
-               note: "時程基準仍排 4/2–4/15，圖中供應商承認 2/2–3/28 為提前方案，待核准", source: PROC_SRC }
+               note: "時程基準仍排 4/2–4/15，圖中供應商承認 2/2–3/28 為提前方案，待核准", source: PROC_SRC,
+               data: [{ k: "clauses", label: "付款與保證條款", focus: ["付款與保證", "意向書"] }, { k: "pa", label: "規劃假設 PA-01～33" }] }
   ]
 };

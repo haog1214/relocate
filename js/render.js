@@ -222,6 +222,13 @@
         <span class="t-label owner-chip__pg">PAGE <b class="num">${pad(i + 1)}</b> / ${TOTAL}</span>
       </aside>
       ${window.Proc ? Proc.html(s) : ""}
+      ${s.data && s.data.length ? `
+      <nav class="dr-dock fx" aria-label="補充資料（書面報告）">
+        <span class="t-label dr-dock__lbl">DATA ROOM</span>
+        ${s.data
+          .map((d) => `<button type="button" class="dr-chip" data-dr="${d.k}" data-focus="${esc((d.focus || []).join(","))}"><i aria-hidden="true"></i>${esc(d.label)}<b aria-hidden="true">+</b></button>`)
+          .join("")}
+      </nav>` : ""}
       <div class="proc-foot fx">
         ${s.note ? `<p class="proc-foot__note">註：${esc(s.note)}</p>` : ""}
         <p class="proc-foot__src">資料：${esc(s.source || "")}</p>
