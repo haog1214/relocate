@@ -9,7 +9,7 @@
 .dr-dock {
   position: absolute;
   right: var(--pad-x);
-  top: 162px;
+  bottom: 30px; /* 右下角 */
   z-index: calc(var(--z-content) + 2);
   display: flex;
   align-items: center;
