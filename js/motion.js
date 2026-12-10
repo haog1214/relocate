@@ -30,6 +30,12 @@
       ? [".sidebar__brand", ".sidebar__now", ".sidebar__toggle"].map((q) => $(q, sidebar)).filter(Boolean)
       : [$(".sidebar__brand", sidebar), ...$$(".tab", sidebar)].filter(Boolean);
 
+  /* 數字格式：data-dec 小數位數；data-comma="1" 加千分位 */
+  function fmtCount(c, v) {
+    const dec = parseInt(c.dataset.dec || "0", 10);
+    return c.dataset.comma ? v.toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec }) : v.toFixed(dec);
+  }
+
   /* ---------- 進場動畫 A5～A9 ---------- */
   function enter(el) {
     if (!el) return gsap.timeline();
@@ -37,7 +43,7 @@
     const tl = gsap.timeline();
     el._tl = tl;
     if (RM) {
-      $$(".count", el).forEach((c) => (c.textContent = parseFloat(c.dataset.to).toFixed(parseInt(c.dataset.dec || "0", 10))));
+      $$(".count", el).forEach((c) => (c.textContent = fmtCount(c, parseFloat(c.dataset.to))));
       return tl;
     }
 
@@ -85,10 +91,9 @@
     // 數字跑動（A7）
     $$(".count", el).forEach((c) => {
       const to = parseFloat(c.dataset.to);
-      const dec = parseInt(c.dataset.dec || "0", 10);
       const o = { v: 0 };
-      c.textContent = (0).toFixed(dec);
-      tl.to(o, { v: to, duration: 1.6, ease: "power2.out", onUpdate: () => (c.textContent = o.v.toFixed(dec)) }, 0.5);
+      c.textContent = fmtCount(c, 0);
+      tl.to(o, { v: to, duration: 1.6, ease: "power2.out", onUpdate: () => (c.textContent = fmtCount(c, o.v)) }, 0.5);
     });
 
     // 霧面玻璃：由左往右揭開 → 光澤掃過 → 名字浮現

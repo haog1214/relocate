@@ -4,8 +4,11 @@
      單頁要換人時，可在該頁另外加 owner: "姓名"
    - 改頁面：修改 slides 陣列，type 可用：
      cover / chapter / stats / statement / compare / timeline / qa / closing / end
+     proc（第 10 章採購的實際內容頁，page: 1～4，版面寫在 js/proc.js）
    - ch：所屬單元（對應 chapters 的索引，從 0 開始）
    ========================================================= */
+
+const PROC_SRC = "採購管理計畫書 2.9、4.7、5.4（規劃情境，金額與條款以核准版本為準）";
 
 window.DECK = {
   title: "RE:LOCATE",
@@ -21,7 +24,7 @@ window.DECK = {
     { no: "07", en: "RISK",          zh: "風險管理計畫書", owner: "張鈞雅" },
     { no: "08", en: "QUALITY",       zh: "品質管理計畫書", owner: "詹淳皓" },
     { no: "09", en: "COMMUNICATION", zh: "溝通管理計畫書", owner: "廖書蔓" },
-    { no: "10", en: "PROCUREMENT",   zh: "採購管理計畫書", owner: "梁家豪" }
+    { no: "10", en: "PROCUREMENT",   zh: "採購管理計畫書", owner: "梁家豪", done: true }
   ],
 
   slides: [
@@ -54,6 +57,12 @@ window.DECK = {
     /* 18 */ { type: "statement", ch: 8, en: "CHANNELS",        title: "溝通管道與頻率",     ghost: "TALK" },
 
     /* 19 */ { type: "chapter",   ch: 9, lead: "建立在地供應商評選與採購流程，穩定供應鏈。" },
-    /* 20 */ { type: "compare",   ch: 9, en: "SOURCING",        title: "供應商與採購策略",   ghost: "THAILAND" }
+    /* 20～23：採購四頁（同一單元，左右切換） */
+    /* 20 */ { type: "proc", ch: 9, page: 1, en: "BUDGET & SOURCING",    title: "採購預算配置以設備與物料為重點", ghost: "BUDGET",
+               note: "自製檢具原始清單 83 套，預算暫列 84 套，差 1 套待資源計畫核對", source: PROC_SRC },
+    /* 21 */ { type: "proc", ch: 9, page: 2, en: "SELECTION & CONTRACT", title: "依技術能力評選廠商，按風險選擇合約", ghost: "CONTRACT", source: PROC_SRC },
+    /* 22 */ { type: "proc", ch: 9, page: 3, en: "FPIF & RISK",          title: "以付款上限與成本分攤控管採購風險", ghost: "FPIF", source: PROC_SRC },
+    /* 23 */ { type: "proc", ch: 9, page: 4, en: "SCHEDULE & CONTROL",   title: "整合交期、驗收與付款，掌握採購進度", ghost: "CONTROL",
+               note: "時程基準仍排 4/2–4/15，圖中供應商承認 2/2–3/28 為提前方案，待核准", source: PROC_SRC }
   ]
 };

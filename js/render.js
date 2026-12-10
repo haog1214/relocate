@@ -42,7 +42,7 @@
             <p class="glass__topic-label">本頁主題</p>
             <p class="glass__topic">${esc(topic(s))}</p>
           </div>
-          <span class="status"><i></i>內容製作中</span>
+          ${ch.done ? `<span class="status status--done"><i></i>內容完成</span>` : `<span class="status"><i></i>內容製作中</span>`}
         </div>
       </aside>`;
   }
@@ -206,6 +206,28 @@
       <p class="source fx">資料來源：待補（示意畫面）</p>`;
   }
 
+  /* 第 10 章採購四頁：精簡標題＋負責人標籤＋實際內容（版面見 js/proc.js、css/proc.css） */
+  function procSlide(s, i) {
+    const ch = D.chapters[s.ch];
+    const name = owner(s);
+    return `
+      ${ghost(s.ghost || s.en)}
+      <header class="head head--proc">
+        <p class="t-label head__label fx">CHAPTER ${ch.no}<span class="head__en"><span class="head__sep"></span>${esc(s.en)}</span><span class="head__sep"></span>P.${pad(i + 1)}</p>
+        <h1 class="t-h2 head__title split">${esc(s.title)}</h1>
+      </header>
+      <aside class="owner-chip fx" aria-label="本頁負責人：${esc(name)}">
+        <span class="t-label">IN CHARGE<span class="owner-chip__zh">負責人</span></span>
+        <b>${esc(name)}</b>
+        <span class="t-label owner-chip__pg">PAGE <b class="num">${pad(i + 1)}</b> / ${TOTAL}</span>
+      </aside>
+      ${window.Proc ? Proc.html(s) : ""}
+      <div class="proc-foot fx">
+        ${s.note ? `<p class="proc-foot__note">註：${esc(s.note)}</p>` : ""}
+        <p class="proc-foot__src">資料：${esc(s.source || "")}</p>
+      </div>`;
+  }
+
   function build() {
     const host = document.getElementById("slides");
     const wipe = document.getElementById("wipe");
@@ -219,7 +241,10 @@
       el.dataset.chapter = s.ch;
       el.setAttribute("aria-label", `第 ${i + 1} 頁，共 ${TOTAL} 頁：${topic(s)}`);
       el.innerHTML =
-        s.type === "chapter" ? chapterSlide(s, i) : s.type === "end" ? endSlide(s, i) : contentSlide(s, i);
+        s.type === "chapter" ? chapterSlide(s, i)
+        : s.type === "end" ? endSlide(s, i)
+        : s.type === "proc" ? procSlide(s, i)
+        : contentSlide(s, i);
       frag.appendChild(el);
     });
     host.insertBefore(frag, wipe);
@@ -229,6 +254,7 @@
     if (slot && window.Globe) Globe.mount(slot); // 見 js/globe.js
 
     splitText(document);
+    if (window.Proc) Proc.fit();
   }
 
   /* 拆字：英文以字母、中文以單字為單位 */

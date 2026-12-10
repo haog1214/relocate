@@ -119,13 +119,21 @@
   );
 
   /* ---------- 觸控 ---------- */
-  let tx = 0, ty = 0;
-  window.addEventListener("touchstart", (e) => { if (Sidebar.isOpen()) { tx = NaN; return; } tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
+  let tx = 0, ty = 0, inScroll = false;
+  window.addEventListener("touchstart", (e) => {
+    if (Sidebar.isOpen()) { tx = NaN; return; }
+    tx = e.touches[0].clientX;
+    ty = e.touches[0].clientY;
+    // 手機版採購頁內容可上下捲動：在內容區內只接受左右滑動換頁
+    const sc = e.target.closest && e.target.closest(".proc");
+    inScroll = !!(Stage.mobile && sc && sc.scrollHeight > sc.clientHeight + 2);
+  }, { passive: true });
   window.addEventListener("touchend", (e) => {
     const dx = e.changedTouches[0].clientX - tx;
     const dy = e.changedTouches[0].clientY - ty;
     // 手機版單元選單打開時，滑動不換頁（以免點選選單時誤翻）
     if (Number.isNaN(tx) || Math.max(Math.abs(dx), Math.abs(dy)) < SWIPE_MIN) return;
+    if (inScroll && Math.abs(dy) > Math.abs(dx)) return;
     if (Math.abs(dy) > Math.abs(dx)) dy < 0 ? next() : prev();
     else dx < 0 ? next() : prev();
   });
