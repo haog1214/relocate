@@ -227,7 +227,7 @@
       return ((Date.UTC(y, m - 1, d) - D0) / (D1 - D0)) * 100;
     };
     const span = (a, b) => `left:${pos(...a).toFixed(2)}%;width:${(pos(...b) - pos(...a)).toFixed(2)}%`;
-    const months = ["2026/12", "2027/1", "2月", "3月", "4月", "5月", "6月", "7月"];
+    const months = ["12月", "1月", "2月", "3月", "4月", "5月", "6月", "7月"];
     const mStart = [[12, 1], [1, 1], [2, 1], [3, 1], [4, 1], [5, 1], [6, 1], [7, 1], [8, 1]];
     const cols = months
       .map((m, k) => `<span class="gantt__m${k % 2 ? "" : " is-alt"}" style="${span(mStart[k], mStart[k + 1])}">${m}</span>`)
