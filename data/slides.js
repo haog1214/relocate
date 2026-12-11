@@ -17,14 +17,14 @@ window.DECK = {
   subtitle: "從關稅危機到泰國新局",
 
   chapters: [
-    { no: "01", en: "BACKGROUND",    zh: "背景與目的",     owner: "車治德／蘇沁榆" },
-    { no: "02", en: "SCOPE",         zh: "專案範疇",       owner: "車治德／蘇沁榆" },
+    { no: "01", en: "BACKGROUND",    zh: "背景與目的",     owner: "車治德" },
+    { no: "02", en: "SCOPE",         zh: "專案範疇",       owner: "車治德" },
     { no: "03", en: "SCHEDULE",      zh: "時程規劃",       owner: "陳胤瑾" },
     { no: "04", en: "COST",          zh: "成本規劃",       owner: "蔡寶瑩" },
     { no: "05", en: "STAKEHOLDERS",  zh: "利害關係人",     owner: "莊文宜" },
     { no: "06", en: "RESOURCES",     zh: "資源管理計畫書", owner: "張哲瑋" },
     { no: "07", en: "RISK",          zh: "風險管理計畫書", owner: "張鈞雅" },
-    { no: "08", en: "QUALITY",       zh: "品質管理計畫書", owner: "詹淳皓" },
+    { no: "08", en: "QUALITY",       zh: "品質管理計畫書", owner: "詹淳皓／蘇沁榆" },
     { no: "09", en: "COMMUNICATION", zh: "溝通管理計畫書", owner: "廖書蔓" },
     { no: "10", en: "PROCUREMENT",   zh: "採購管理計畫書", owner: "梁家豪", done: true }
   ],
