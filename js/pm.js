@@ -417,7 +417,7 @@
         <aside class="pm-ov__team">
           <p class="pm-ov__group">${esc(d.group)}</p>
           <ul>${d.members.map((m) => `<li>${esc(m)}</li>`).join("")}</ul>
-          <p class="pm-ov__date num">${esc(d.date)}</p>
+          ${d.date ? `<p class="pm-ov__date num">${esc(d.date)}</p>` : ""}
         </aside>
       </div>`;
   }
