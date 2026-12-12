@@ -4,7 +4,7 @@
    - render.js 遇到 type: "pm" 時呼叫 PMPage.head() / PMPage.body()
    - 桌機：內容區以 1400×760 設計，畫面較矮時由 PMPage.fit() 等比縮小
    - 手機：內容改成直向堆疊、可上下捲動（css/pm.css 的 .is-mobile 規則）
-   - 資料載入動畫：PMPage.fx() 由 js/motion.js 的進場動畫呼叫
+   - 資料載入動畫：PMPage.fx() 由 js/motion.js 的進場動畫呼叫；只動位移、縮放與透明度，結尾不改版面
    ========================================================= */
 (function () {
   const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -13,7 +13,6 @@
   const BODY_H = 760;
   const TOP = 236;   // 內容區上緣（標題下方）
   const BOTTOM = 40; // 內容區下方保留
-  const FA = ["起始", "規劃", "執行", "監控", "結束"];
   let CTX = {}; // 由 body() 設定：jump(章) / page(原簡報頁碼) → 網頁頁碼
 
   // 可點選前往：data-go 交給 navigator.js
@@ -31,11 +30,7 @@
   function head(d, ctx) {
     const intro = ctx && ctx.intro;
     if (d.kind === "overview") return intro ? `<header class="head head--pm head--intro">${outline(ctx)}</header>` : "";
-    const top = intro
-      ? outline(ctx)
-      : `<ol class="fa-bar fx" aria-label="五大流程：${FA[d.fa] || ""}">
-          ${FA.map((f, k) => `<li class="${k === d.fa ? "is-on" : k < d.fa ? "is-past" : ""}"${k === d.fa ? ' aria-current="true"' : ""}><i aria-hidden="true"></i><span><b class="num">${k + 1}</b>${f}</span></li>`).join("")}
-        </ol>`;
+    const top = intro ? outline(ctx) : "";
     return `
       <header class="head head--pm${intro ? " head--intro" : ""}">
         ${top}
@@ -436,7 +431,6 @@
     while (grow > 0 && light(d.body[grow])) grow--;
     const html = `
       <div class="pm">
-        <i class="pm-scan" aria-hidden="true"></i>
         ${d.body.map((r, k) => `<div class="pm-row${k === grow ? " is-grow" : ""}" style="--cols:${r.cols}">${r.items.map((it) => `<div class="pm-col">${block(it)}</div>`).join("")}</div>`).join("")}
         ${d.out ? `<p class="pm-out">${outLine(d.out)}</p>` : ""}
       </div>`;
@@ -481,38 +475,6 @@
   const $$ = (s, r) => [...r.querySelectorAll(s)];
   const DIG = "0123456789";
 
-  // 數字解碼：文字中的數字先亂跳，再依序定格成正確數值
-  function scramble(tl, nodes, at) {
-    const step = Math.min(0.018, 1 / Math.max(1, nodes.length));
-    nodes.forEach((n, k) => {
-      const orig = n.nodeValue;
-      if (!/\d/.test(orig)) return;
-      const o = { p: 0 };
-      tl.to(
-        o,
-        {
-          p: 1,
-          duration: 0.7,
-          ease: "none",
-          onStart: () => (n.nodeValue = orig.replace(/\d/g, () => DIG[(Math.random() * 10) | 0])),
-          onUpdate: () => {
-            if (o.p >= 1) return (n.nodeValue = orig);
-            const cut = Math.floor(orig.length * o.p);
-            n.nodeValue = orig.slice(0, cut) + orig.slice(cut).replace(/\d/g, () => DIG[(Math.random() * 10) | 0]);
-          },
-          onComplete: () => (n.nodeValue = orig),
-        },
-        at + k * step
-      );
-    });
-  }
-  function textNodes(root) {
-    const out = [];
-    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-    while (w.nextNode()) if (w.currentNode.nodeValue.trim()) out.push(w.currentNode);
-    return out;
-  }
-
   function fx(el, tl) {
     const pm = el.querySelector(".pm");
     if (!pm) return;
@@ -520,38 +482,23 @@
     const mobile = window.Stage && Stage.mobile;
     const pop = "back.out(1.8)";
 
-    // 五大流程列：目前流程填色
-    const on = el.querySelector(".fa-bar li.is-on i");
-    if (on) tl.from(on, { scaleX: 0, transformOrigin: "0 50%", duration: 0.8, ease: E }, 0.35);
-
     // 專案概要（深色頁）
     if (pm.classList.contains("pm--overview")) {
       tl.from($$(".pm-ov__stat", pm), { y: 40, opacity: 0, scale: 0.94, duration: 0.9, ease: E, stagger: 0.12 }, 0.5)
-        .from(pm.querySelector(".pm-ov__team"), { x: 60, opacity: 0, rotationY: -25, transformPerspective: 1200, duration: 1, ease: E }, 0.4)
+        .from(pm.querySelector(".pm-ov__team"), { x: 60, opacity: 0, duration: 1, ease: E }, 0.4)
         .from($$(".pm-ov__team li", pm), { y: 14, opacity: 0, duration: 0.45, ease: E, stagger: 0.05 }, 0.8);
       return;
     }
 
-    // 右下角載入指示
+    // 右下角載入指示：LOADING 0→100% 後淡出（只動透明度與長條，不改版面）
     const load = el.querySelector(".pm-load");
     if (load) {
       const pct = load.querySelector(".pm-load__pct");
-      const txt = load.querySelector(".pm-load__txt");
       const o = { v: 0 };
-      gsap.set(load, { opacity: 1 });
-      txt.textContent = "LOADING DATA";
-      tl.fromTo(load, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.3 }, 0.1)
-        .fromTo(load.querySelector(".pm-load__bar i"), { scaleX: 0 }, { scaleX: 1, duration: 1.5, ease: "power2.inOut" }, 0.15)
-        .to(o, { v: 100, duration: 1.5, ease: "power2.inOut", onUpdate: () => (pct.textContent = `${Math.round(o.v)}%`) }, 0.15)
-        .add(() => (txt.textContent = "DATA READY"), 1.65)
-        .to(load, { opacity: 0, duration: 0.6 }, 2.4);
-    }
-
-    // 掃描線由左往右掃過，內容跟著顯影
-    const scan = pm.querySelector(".pm-scan");
-    if (scan && !mobile) {
-      tl.fromTo(pm, { clipPath: "inset(-60px 100% -60px 0)" }, { clipPath: "inset(-60px 0% -60px 0)", duration: 1.1, ease: "power3.inOut", clearProps: "clipPath" }, 0.2);
-      tl.fromTo(scan, { left: "0%", opacity: 1 }, { left: "100%", duration: 1.1, ease: "power3.inOut" }, 0.2).to(scan, { opacity: 0, duration: 0.25 }, 1.3);
+      tl.fromTo(load, { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0.1)
+        .fromTo(load.querySelector(".pm-load__bar i"), { scaleX: 0 }, { scaleX: 1, duration: 1.4, ease: "power2.inOut" }, 0.15)
+        .to(o, { v: 100, duration: 1.4, ease: "power2.inOut", onUpdate: () => (pct.textContent = `${Math.round(o.v)}%`) }, 0.15)
+        .to(load, { opacity: 0, duration: 0.5 }, 1.8);
     }
 
     // 表格：表頭展開 → 各列依序滑入並閃一下
@@ -566,7 +513,7 @@
 
     // 一般區塊：依序浮現（卡片翻起、磚塊、清單列）
     const items = $$(".pmx", pm);
-    if (items.length) tl.from(items, { y: 34, opacity: 0, rotationX: -14, transformPerspective: 1200, transformOrigin: "50% 0", duration: 0.8, ease: E, stagger: Math.min(0.08, 1 / items.length) }, 0.35);
+    if (items.length) tl.from(items, { y: 30, opacity: 0, duration: 0.8, ease: E, stagger: Math.min(0.07, 0.8 / items.length) }, 0.3);
     tl.from($$(".pm-card__bar, .stage h3", pm), { scaleX: 0, transformOrigin: "0 50%", duration: 0.7, ease: E, stagger: 0.1 }, 0.5);
     tl.from($$(".pm-li", pm), { x: -16, opacity: 0, duration: 0.45, ease: E, stagger: 0.03 }, 0.8);
     tl.from($$(".pm-dot", pm), { scale: 0, duration: 0.55, ease: pop, stagger: 0.05 }, 0.55);
@@ -574,7 +521,7 @@
 
     // 結語橫幅、輸出列
     const banner = pm.querySelector(".pm-banner span");
-    if (banner) tl.from(pm.querySelector(".pm-banner"), { y: 24, opacity: 0, duration: 0.7, ease: E }, 0.9).from(banner, { clipPath: "inset(0 100% 0 0)", duration: 1.2, ease: "power3.inOut" }, 1.1);
+    if (banner) tl.from(pm.querySelector(".pm-banner"), { y: 24, opacity: 0, duration: 0.7, ease: E }, 0.9).from(banner, { x: -30, opacity: 0, duration: 0.9, ease: E }, 1.1);
     const out = pm.querySelector(".pm-out");
     if (out) tl.from(out, { x: 40, opacity: 0, duration: 0.7, ease: E }, 1.2);
 
@@ -582,7 +529,7 @@
     $$(".tariff__stack", pm).forEach((s, k) => tl.from(s, { scaleY: 0, transformOrigin: "50% 100%", duration: 1, ease: "power3.out" }, 0.4 + k * 0.25));
     tl.from($$(".tariff__seg span, .tariff__total", pm), { opacity: 0, y: 10, duration: 0.4, stagger: 0.06 }, 1.1);
     const delta = pm.querySelector(".pm-delta");
-    if (delta) tl.from(delta, { scale: 0, rotation: -90, duration: 0.9, ease: "back.out(2)" }, 1.0);
+    if (delta) tl.from(delta, { scale: 0, duration: 0.9, ease: "back.out(2)" }, 1.0);
 
     // WBS 成本長條、甘特圖、成本比例條
     tl.from($$(".wbsbar__bar", pm), { scaleX: 0, transformOrigin: "0 50%", duration: 0.9, ease: "power3.out", stagger: 0.08 }, 0.6);
@@ -629,14 +576,8 @@
     }
     tl.from($$(".dates__circle", pm), { scale: 0, duration: 0.8, ease: "back.out(2)", stagger: 0.25 }, 0.35);
     tl.from($$(".dates__arrow i", pm), { scaleX: 0, transformOrigin: "0 50%", duration: 0.5, stagger: 0.25 }, 0.8);
-    tl.from($$(".checks__mark", pm), { scale: 0, rotation: -120, duration: 0.6, ease: pop, stagger: 0.1 }, 0.6);
+    tl.from($$(".checks__mark", pm), { scale: 0, duration: 0.6, ease: pop, stagger: 0.1 }, 0.6);
     tl.from($$(".pm-flow__arrow i, .stages__arrow", pm), { scaleX: 0, opacity: 0, transformOrigin: "0 50%", duration: 0.4, stagger: 0.1 }, 0.9);
-
-    // 數字解碼
-    if (!mobile) {
-      const nodes = $$(".pm-td, .pm-li, .wbsbar__name span, .wbsbar__v, .pkgs__item em, .tline__lab b, .risks__item em, .pm-kpi__v, .pm-tile__t", pm).flatMap(textNodes);
-      scramble(tl, nodes, 0.45);
-    }
   }
 
   window.PMPage = { head, body, loader, fit, fx };

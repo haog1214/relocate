@@ -7,6 +7,8 @@
   const EASE_PAGE = "power3.inOut"; // ≈ cubic-bezier(.76,0,.24,1)
   const EASE_OUT = "expo.out";      // ≈ cubic-bezier(.16,1,.3,1)
   const DUR = 1.0;
+  // 動畫一律以 GPU 圖層執行，結束時不切回一般繪製（避免最後一格整頁重繪造成卡頓）
+  gsap.defaults({ force3D: true });
 
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];

@@ -40,21 +40,13 @@
 
 /* ---------- 標題區 ---------- */
 .head--pm { top: 34px; right: var(--pad-x); }
-.fa-bar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; max-width: 1180px; margin: 0 0 22px; padding: 0; list-style: none; }
-.fa-bar li { position: relative; overflow: hidden; display: grid; place-items: center; height: 32px; border-radius: 16px; background: var(--c-mist); color: var(--c-gray); font-size: 15px; letter-spacing: 0.1em; white-space: nowrap; }
-.fa-bar li span { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 8px; }
-.fa-bar li b { font-size: 13px; opacity: 0.7; }
-.fa-bar li i { position: absolute; inset: 0; border-radius: inherit; background: var(--fa, var(--c-red)); transform-origin: 0 50%; transform: scaleX(0); }
-.fa-bar li.is-past { background: #D5DEE8; color: var(--c-navy); }
-.fa-bar li.is-on { color: var(--c-white); font-weight: 700; }
-.fa-bar li.is-on i { transform: scaleX(1); }
-
-/* 簡報大綱：以 OUTLINE 標示取代五大流程列 */
+/* 簡報大綱：OUTLINE 標示；其他頁標題下移到同一高度 */
 .pm-outline { display: inline-flex; align-items: center; gap: 14px; height: 32px; margin: 0 0 22px; padding: 0 18px 0 5px; border-radius: 16px; background: var(--c-navy); color: var(--c-white); font-size: 15px; font-weight: 700; letter-spacing: 0.14em; white-space: nowrap; }
 .pm-outline b { display: grid; place-items: center; height: 22px; padding: 0 12px; border-radius: 11px; background: var(--c-red); font-family: var(--f-num); font-size: 12px; font-weight: 600; letter-spacing: 0.18em; }
 .pm-outline .num { font-family: var(--f-num); font-weight: 500; font-size: 13px; letter-spacing: 0.12em; opacity: 0.65; }
 .slide--pm-dark .pm-outline { background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.22); backdrop-filter: blur(8px); }
 
+.head--pm:not(.head--intro) .pm-title { margin-top: 54px; }
 .pm-title { color: var(--c-navy); font-family: var(--f-body); font-weight: 700; font-size: 42px; line-height: 1.25; letter-spacing: 0.03em; white-space: nowrap; }
 .pm-sub { margin-top: 10px; font-size: 18px; letter-spacing: 0.04em; color: var(--c-gray); white-space: nowrap; }
 .pm-tag { display: inline-grid; place-items: center; height: 28px; padding: 0 14px; border-radius: 14px; font-family: var(--f-body); font-weight: 700; font-size: 15px; letter-spacing: 0.12em; color: var(--c-white); white-space: nowrap; }
@@ -108,9 +100,6 @@
 .pm-out span { font-weight: 700; color: var(--fa, var(--c-navy)); }
 .pm-out i { font-style: normal; color: var(--fa, var(--c-red)); }
 .pm-out b { color: var(--c-ink); }
-
-/* 掃描線（進場時由左往右掃過） */
-.pm-scan { position: absolute; top: -30px; bottom: -30px; left: 0; width: 3px; margin-left: -2px; z-index: 5; opacity: 0; pointer-events: none; background: var(--fa, var(--c-red)); box-shadow: 0 0 18px 4px color-mix(in srgb, var(--fa, #B31942) 55%, transparent), 0 0 60px 20px color-mix(in srgb, var(--fa, #B31942) 18%, transparent); }
 
 /* 右下角載入指示 */
 .pm-load { position: absolute; right: var(--pad-x); bottom: 12px; z-index: var(--z-content); display: flex; align-items: center; gap: 12px; opacity: 0; font-family: var(--f-num); font-size: 13px; font-weight: 600; letter-spacing: 0.18em; color: var(--c-gray); pointer-events: none; }
@@ -450,13 +439,11 @@
    ========================================================= */
 .is-mobile .slide--pm { display: flex; flex-direction: column; }
 .is-mobile .slide--pm .head--pm { position: relative; left: auto; right: auto; top: auto; width: auto; flex: none; padding: 16px var(--pad-x) 10px; }
-.is-mobile .fa-bar { gap: 4px; margin-bottom: 10px; }
-.is-mobile .fa-bar li { height: 20px; font-size: 10px; letter-spacing: 0; border-radius: 10px; }
-.is-mobile .fa-bar li b { display: none; }
 .is-mobile .pm-outline { height: 24px; margin-bottom: 10px; gap: 8px; padding-right: 12px; font-size: 11px; }
 .is-mobile .pm-outline b { height: 18px; padding: 0 8px; font-size: 9px; }
 .is-mobile .pm-outline .num { font-size: 10px; }
 .is-mobile .slide--pm-dark .head--intro { position: absolute; left: 0; right: 0; z-index: 2; }
+.is-mobile .head--pm:not(.head--intro) .pm-title { margin-top: 0; }
 .is-mobile .pm-title { font-size: 18px; line-height: 1.35; white-space: normal; }
 .is-mobile .pm-sub { margin-top: 6px; font-size: 11px; white-space: normal; }
 .is-mobile .pm-load { display: none; }
