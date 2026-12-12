@@ -1,74 +1,107 @@
 /* =========================================================
    簡報內容資料
+   - 內容依組長提供的最終版簡報（41 頁，Google 簡報），文字在 data/pm-data.js
    - 改負責人：修改 chapters 裡的 owner（該單元所有頁面一起更新）
      單頁要換人時，可在該頁另外加 owner: "姓名"
-   - 改頁面：修改 slides 陣列，type 可用：
-     cover / chapter / stats / statement / compare / timeline / qa / closing / end
-     proc（第 10 章採購的實際內容頁，page: 1～4，版面寫在 js/proc.js）
-       data：右上角「DATA ROOM」按鈕，點擊展開書面報告的補充資料（data/proc-data.js）
-       k 可用 conditions／raci／clauses／pa，focus 為要標亮的條款名稱或 PA 編號
+   - type 可用：
+     cover（第 1 頁封面，寫在 index.html）
+     chapter（單元開場，lead 取自最終版議程頁的「重點」欄，tag 為必備／加分）
+     pm（最終版內容頁，p 為最終版簡報頁碼 1～41，版面寫在 js/pm.js）
    - ch：所屬單元（對應 chapters 的索引，從 0 開始）
    ========================================================= */
-
-const PROC_SRC = "採購管理計畫書 2.9、4.7、5.4（規劃情境，金額與條款以核准版本為準）";
 
 window.DECK = {
   title: "RE:LOCATE",
   subtitle: "從關稅危機到泰國新局",
 
   chapters: [
-    { no: "01", en: "BACKGROUND",    zh: "背景與目的",     owner: "車治德" },
-    { no: "02", en: "SCOPE",         zh: "專案範疇",       owner: "車治德" },
-    { no: "03", en: "SCHEDULE",      zh: "時程規劃",       owner: "陳胤瑾" },
-    { no: "04", en: "COST",          zh: "成本規劃",       owner: "蔡寶瑩" },
-    { no: "05", en: "STAKEHOLDERS",  zh: "利害關係人",     owner: "莊文宜" },
-    { no: "06", en: "RESOURCES",     zh: "資源管理計畫書", owner: "張哲瑋" },
-    { no: "07", en: "RISK",          zh: "風險管理計畫書", owner: "張鈞雅" },
-    { no: "08", en: "QUALITY",       zh: "品質管理計畫書", owner: "詹淳皓／蘇沁榆" },
-    { no: "09", en: "COMMUNICATION", zh: "溝通管理計畫書", owner: "廖書蔓" },
-    { no: "10", en: "PROCUREMENT",   zh: "採購管理計畫書", owner: "梁家豪", done: true }
+    { no: "01", en: "OVERVIEW",      zh: "開場與整合架構", owner: "車治德",         done: true },
+    { no: "02", en: "BACKGROUND",    zh: "背景與目的",     owner: "車治德",         done: true },
+    { no: "03", en: "SCOPE",         zh: "範疇",           owner: "車治德",         done: true },
+    { no: "04", en: "SCHEDULE",      zh: "時程",           owner: "陳胤瑾",         done: true },
+    { no: "05", en: "COST",          zh: "成本",           owner: "蔡寶瑩",         done: true },
+    { no: "06", en: "STAKEHOLDERS",  zh: "利害關係人",     owner: "莊文宜",         done: true },
+    { no: "07", en: "COMMUNICATION", zh: "溝通",           owner: "廖書蔓",         done: true },
+    { no: "08", en: "QUALITY",       zh: "品質",           owner: "詹淳皓／蘇沁榆", done: true },
+    { no: "09", en: "RISK",          zh: "風險",           owner: "張鈞雅",         done: true },
+    { no: "10", en: "PROCUREMENT",   zh: "採購",           owner: "梁家豪",         done: true },
+    { no: "11", en: "INTEGRATION",   zh: "整合審查與結語", owner: "車治德",         done: true }
   ],
 
   slides: [
-    /* 01 */ { type: "cover" },
+    { type: "cover" },
 
-    /* 02 */ { type: "chapter",   ch: 0, lead: "美國關稅政策衝擊下，評估將生產基地遷往泰國的背景與專案目的。" },
-    /* 03 */ { type: "stats",     ch: 0, en: "PURPOSE",         title: "關稅衝擊與專案目的", ghost: "TARIFF" },
+    /* 01 開場與整合架構（最終版 P.1～3） */
+    { type: "pm", ch: 0, p: 1 },
+    { type: "pm", ch: 0, p: 2 },
+    { type: "pm", ch: 0, p: 3 },
 
-    /* 04 */ { type: "statement", ch: 1, en: "PROJECT SCOPE",   title: "專案範疇與交付項目", ghost: "SCOPE" },
+    /* 02 背景與目的（P.4～7） */
+    { type: "chapter", ch: 1, tag: "必備", lead: "關稅環境、三項風險、目標、章程" },
+    { type: "pm", ch: 1, p: 4 },
+    { type: "pm", ch: 1, p: 5 },
+    { type: "pm", ch: 1, p: 6 },
+    { type: "pm", ch: 1, p: 7 },
 
-    /* 05 */ { type: "chapter",   ch: 2, lead: "從評估、選址、建廠到量產的里程碑與時程安排。" },
-    /* 06 */ { type: "timeline",  ch: 2, en: "MILESTONES",      title: "專案里程碑與時程",   ghost: "PLAN" },
+    /* 03 範疇（P.8～11） */
+    { type: "chapter", ch: 2, tag: "必備", lead: "範疇說明、WBS、範疇基準、範疇控制" },
+    { type: "pm", ch: 2, p: 8 },
+    { type: "pm", ch: 2, p: 9 },
+    { type: "pm", ch: 2, p: 10 },
+    { type: "pm", ch: 2, p: 11 },
 
-    /* 07 */ { type: "chapter",   ch: 3, lead: "估算遷廠所需的建置、營運與人事成本，並編列預算。" },
-    /* 08 */ { type: "stats",     ch: 3, en: "BUDGET",          title: "成本估算與預算",     ghost: "COST" },
+    /* 04 時程（P.12～16） */
+    { type: "chapter", ch: 3, tag: "必備", lead: "要徑、工期估算、里程碑、控制" },
+    { type: "pm", ch: 3, p: 12 },
+    { type: "pm", ch: 3, p: 13 },
+    { type: "pm", ch: 3, p: 14 },
+    { type: "pm", ch: 3, p: 15 },
+    { type: "pm", ch: 3, p: 16 },
 
-    /* 09 */ { type: "chapter",   ch: 4, lead: "辨識專案內外部利害關係人，分析其影響力與期望。" },
-    /* 10 */ { type: "compare",   ch: 4, en: "STAKEHOLDER MAP", title: "利害關係人分析",     ghost: "PEOPLE" },
+    /* 05 成本（P.17～21） */
+    { type: "chapter", ch: 4, tag: "必備", lead: "預算結構、儲備、資金、掙值控制" },
+    { type: "pm", ch: 4, p: 17 },
+    { type: "pm", ch: 4, p: 18 },
+    { type: "pm", ch: 4, p: 19 },
+    { type: "pm", ch: 4, p: 20 },
+    { type: "pm", ch: 4, p: 21 },
 
-    /* 11 */ { type: "chapter",   ch: 5, lead: "規劃人力、設備與物料等資源的取得與配置。" },
-    /* 12 */ { type: "stats",     ch: 5, en: "ALLOCATION",      title: "人力與設備配置",     ghost: "RESOURCE" },
+    /* 06 利害關係人（P.22～25） */
+    { type: "chapter", ch: 5, tag: "必備", lead: "辨識、分級、需求、參與策略" },
+    { type: "pm", ch: 5, p: 22 },
+    { type: "pm", ch: 5, p: 23 },
+    { type: "pm", ch: 5, p: 24 },
+    { type: "pm", ch: 5, p: 25 },
 
-    /* 13 */ { type: "chapter",   ch: 6, lead: "辨識遷廠過程中的主要風險，評估影響並提出因應對策。" },
-    /* 14 */ { type: "qa",        ch: 6, en: "RISK RESPONSE",   title: "風險辨識與因應",     ghost: "RISK" },
+    /* 07 溝通（P.26～29） */
+    { type: "chapter", ch: 6, tag: "加分", lead: "溝通矩陣、節奏、成效監視" },
+    { type: "pm", ch: 6, p: 26 },
+    { type: "pm", ch: 6, p: 27 },
+    { type: "pm", ch: 6, p: 28 },
+    { type: "pm", ch: 6, p: 29 },
 
-    /* 15 */ { type: "chapter",   ch: 7, lead: "訂定產品與流程的品質標準，確保遷廠後品質一致。" },
-    /* 16 */ { type: "compare",   ch: 7, en: "QC STANDARDS",    title: "品質標準與管控",     ghost: "QUALITY" },
+    /* 08 品質（P.30～32） */
+    { type: "chapter", ch: 7, tag: "加分", lead: "雙軌策略、QA、放行門檻" },
+    { type: "pm", ch: 7, p: 30 },
+    { type: "pm", ch: 7, p: 31 },
+    { type: "pm", ch: 7, p: 32 },
 
-    /* 17 */ { type: "chapter",   ch: 8, lead: "規劃台灣、泰國與客戶之間的溝通管道、頻率與權責。" },
-    /* 18 */ { type: "statement", ch: 8, en: "CHANNELS",        title: "溝通管道與頻率",     ghost: "TALK" },
+    /* 09 風險（P.33～36） */
+    { type: "chapter", ch: 8, tag: "加分", lead: "風險登錄、回應、監控與儲備" },
+    { type: "pm", ch: 8, p: 33 },
+    { type: "pm", ch: 8, p: 34 },
+    { type: "pm", ch: 8, p: 35 },
+    { type: "pm", ch: 8, p: 36 },
 
-    /* 19 */ { type: "chapter",   ch: 9, lead: "建立在地供應商評選與採購流程，穩定供應鏈。" },
-    /* 20～23：採購四頁（同一單元，左右切換） */
-    /* 20 */ { type: "proc", ch: 9, page: 1, en: "BUDGET & SOURCING",    title: "採購預算配置以設備與物料為重點", ghost: "BUDGET",
-               note: "自製檢具原始清單 83 套，預算暫列 84 套，差 1 套待資源計畫核對", source: PROC_SRC,
-               data: [{ k: "pa", label: "預算拆分假設", focus: ["PA-19", "PA-20", "PA-14"] }, { k: "conditions", label: "九項採購條件" }] },
-    /* 21 */ { type: "proc", ch: 9, page: 2, en: "SELECTION & CONTRACT", title: "依技術能力評選廠商，按風險選擇合約", ghost: "CONTRACT", source: PROC_SRC,
-               data: [{ k: "conditions", label: "九項採購條件" }, { k: "raci", label: "採購 RACI" }] },
-    /* 22 */ { type: "proc", ch: 9, page: 3, en: "FPIF & RISK",          title: "以付款上限與成本分攤控管採購風險", ghost: "FPIF", source: PROC_SRC,
-               data: [{ k: "clauses", label: "共同合約條款", focus: ["逾期罰款／提前交貨獎勵", "運輸保險"] }, { k: "pa", label: "FPIF 假設", focus: ["PA-26", "PA-08"] }] },
-    /* 23 */ { type: "proc", ch: 9, page: 4, en: "SCHEDULE & CONTROL",   title: "整合交期、驗收與付款，掌握採購進度", ghost: "CONTROL",
-               note: "時程基準仍排 4/2–4/15，圖中供應商承認 2/2–3/28 為提前方案，待核准", source: PROC_SRC,
-               data: [{ k: "clauses", label: "付款與保證條款", focus: ["付款與保證", "意向書"] }, { k: "pa", label: "規劃假設 PA-01～33" }] }
+    /* 10 採購（P.37～39） */
+    { type: "chapter", ch: 9, tag: "加分", lead: "尋購策略、商源評選、採購控制" },
+    { type: "pm", ch: 9, p: 37 },
+    { type: "pm", ch: 9, p: 38 },
+    { type: "pm", ch: 9, p: 39 },
+
+    /* 11 整合審查與結語（P.40～41） */
+    { type: "chapter", ch: 10, lead: "跨計畫一致性、後續行動" },
+    { type: "pm", ch: 10, p: 40 },
+    { type: "pm", ch: 10, p: 41 }
   ]
 };

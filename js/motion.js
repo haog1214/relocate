@@ -112,6 +112,9 @@
       tl.fromTo(sheen, { xPercent: -160 }, { xPercent: 360, duration: 1.4, ease: "power2.inOut" }, 0.9);
     }
 
+    // 整合版內容頁的資料載入動畫（掃描顯影、表格逐列載入、數字解碼…，見 js/pm.js）
+    if (window.PMPage) PMPage.fx(el, tl);
+
     return tl;
   }
 

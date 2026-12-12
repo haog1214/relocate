@@ -376,7 +376,7 @@ html:not(.is-mobile) .tab__dots { display: none; }
 /* 對齊各頁負責人卡片正上方（卡片位置見 .glass 與 layout.css） */
 .slide--chapter .pg-nav { top: 100px; }
 .slide--end .pg-nav { top: auto; bottom: 578px; }
-.slide:not(.slide--proc):not(.slide--chapter):not(.slide--end) .pg-nav { top: 320px; }
+.slide:not(.slide--pm):not(.slide--chapter):not(.slide--end) .pg-nav { top: 320px; }
 /* 深色頁（章節開場）用白色 */
 .slide--chapter .pg-nav__dot { border-color: rgba(255, 255, 255, 0.9); }
 .slide--chapter .pg-nav__dot.is-seen { background: #fff; }

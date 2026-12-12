@@ -7,7 +7,7 @@
   const pad = (n) => String(n).padStart(2, "0");
   const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const owner = (s) => s.owner || (D.chapters[s.ch] && D.chapters[s.ch].owner) || "未指定";
-  const topic = (s) => s.title || (D.chapters[s.ch] && D.chapters[s.ch].zh) || "";
+  const topic = (s) => (s.type === "pm" && window.PM && PM[s.p] ? PM[s.p].title : s.title) || (D.chapters[s.ch] && D.chapters[s.ch].zh) || "";
 
   /* ---------- 共用片段 ---------- */
   const bar = (w, cls = "") => `<span class="bar fx-grow ${cls}" style="width:${w}px"></span>`;
@@ -183,7 +183,7 @@
       <div class="chapter__no" aria-hidden="true">${ch.no}</div>
       ${blobs(i, true)}
       <div class="chapter__text">
-        <p class="t-label chapter__label fx">CHAPTER ${ch.no}</p>
+        <p class="t-label chapter__label fx">CHAPTER ${ch.no}${s.tag ? `<span class="pm-tag pm-tag--${s.tag === "必備" ? "must" : "plus"} chapter__tag">${esc(s.tag)}</span>` : ""}</p>
         <h1 class="t-display split">${esc(ch.en)}</h1>
         <h2 class="t-h2 split">${esc(ch.zh)}</h2>
         <p class="t-lead chapter__lead fx">${esc(s.lead || "")}</p>
@@ -218,34 +218,23 @@
       <p class="source fx">資料來源：待補（示意畫面）</p>`;
   }
 
-  /* 第 10 章採購四頁：精簡標題＋負責人標籤＋實際內容（版面見 js/proc.js、css/proc.css） */
-  function procSlide(s, i) {
+  /* 整合版內容頁：焦點領域＋標題＋負責人標籤＋實際內容（版面見 js/pm.js、css/pm.css） */
+  function pmSlide(s, i) {
     const ch = D.chapters[s.ch];
     const name = owner(s);
+    const d = (window.PM || {})[s.p] || {};
+    const dark = d.kind === "overview";
     return `
-      ${ghost(s.ghost || s.en)}
-      <header class="head head--proc">
-        <p class="t-label head__label fx">CHAPTER ${ch.no}<span class="head__en"><span class="head__sep"></span>${esc(s.en)}</span><span class="head__sep"></span>P.${pad(i + 1)}</p>
-        <h1 class="t-h2 head__title split">${esc(s.title)}</h1>
-      </header>
+      ${dark ? blobs(i, true) : ghost(ch.en)}
+      ${dark ? "" : PMPage.head(d)}
       ${pgNav(s, i)}
       <aside class="owner-chip fx" aria-label="本頁負責人：${esc(name)}">
         <span class="t-label">IN CHARGE<span class="owner-chip__zh">負責人</span></span>
         <b>${esc(name)}</b>
         <span class="t-label owner-chip__pg">PAGE <b class="num">${pad(i + 1)}</b> / ${TOTAL}</span>
       </aside>
-      ${window.Proc ? Proc.html(s) : ""}
-      ${s.data && s.data.length ? `
-      <nav class="dr-dock fx" aria-label="補充資料（書面報告）">
-        <span class="t-label dr-dock__lbl">DATA ROOM</span>
-        ${s.data
-          .map((d) => `<button type="button" class="dr-chip" data-dr="${d.k}" data-focus="${esc((d.focus || []).join(","))}"><i aria-hidden="true"></i>${esc(d.label)}<b aria-hidden="true">+</b></button>`)
-          .join("")}
-      </nav>` : ""}
-      <div class="proc-foot fx">
-        ${s.note ? `<p class="proc-foot__note">註：${esc(s.note)}</p>` : ""}
-        <p class="proc-foot__src">資料：${esc(s.source || "")}</p>
-      </div>`;
+      ${PMPage.body(d)}
+      ${dark ? "" : PMPage.loader()}`;
   }
 
   function build() {
@@ -256,14 +245,14 @@
     D.slides.forEach((s, i) => {
       if (i === 0) return; // 封面寫在 index.html
       const el = document.createElement("section");
-      el.className = `slide slide--${s.type}`;
+      el.className = `slide slide--${s.type}${s.type === "pm" && (window.PM || {})[s.p]?.kind === "overview" ? " slide--pm-dark" : ""}`;
       el.dataset.index = i;
       el.dataset.chapter = s.ch;
       el.setAttribute("aria-label", `第 ${i + 1} 頁，共 ${TOTAL} 頁：${topic(s)}`);
       el.innerHTML =
         s.type === "chapter" ? chapterSlide(s, i)
         : s.type === "end" ? endSlide(s, i)
-        : s.type === "proc" ? procSlide(s, i)
+        : s.type === "pm" ? pmSlide(s, i)
         : contentSlide(s, i);
       frag.appendChild(el);
     });
@@ -274,7 +263,7 @@
     if (slot && window.Globe) Globe.mount(slot); // 見 js/globe.js
 
     splitText(document);
-    if (window.Proc) Proc.fit();
+    if (window.PMPage) PMPage.fit();
   }
 
   /* 拆字：英文以字母、中文以單字為單位 */
