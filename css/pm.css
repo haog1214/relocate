@@ -29,6 +29,18 @@
 .fa-bar li.is-on { color: var(--c-white); font-weight: 700; }
 .fa-bar li.is-on i { transform: scaleX(1); }
 
+/* 簡報大綱（開場三頁）：以 OUTLINE 標示取代焦點領域列，不顯示負責人 */
+.pm-outline { display: inline-flex; align-items: center; gap: 14px; height: 32px; margin: 0 0 22px; padding: 0 18px 0 5px; border-radius: 16px; background: var(--c-navy); color: var(--c-white); font-size: 15px; font-weight: 700; letter-spacing: 0.14em; white-space: nowrap; }
+.pm-outline b { display: grid; place-items: center; height: 22px; padding: 0 12px; border-radius: 11px; background: var(--c-red); font-family: var(--f-num); font-size: 12px; font-weight: 600; letter-spacing: 0.18em; }
+.pm-outline .num { font-family: var(--f-num); font-weight: 500; font-size: 13px; letter-spacing: 0.12em; opacity: 0.65; }
+.slide--pm-dark .pm-outline { background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.22); backdrop-filter: blur(8px); }
+/* 議程列可點選：滑過顯示箭頭，點擊跳到該單元 */
+.pm-tr.is-link { cursor: pointer; transition: background 0.25s ease; }
+.pm-tr.is-link:hover, .pm-tr.is-link:focus-visible { background: var(--c-red-soft) !important; outline: none; }
+.pm-tr.is-link:hover .pm-td.is-b, .pm-tr.is-link:focus-visible .pm-td.is-b { color: var(--c-red); }
+.pm-go { position: absolute; z-index: 2; right: 20px; top: 50%; transform: translate(-8px, -50%); opacity: 0; color: var(--c-red); font-style: normal; font-weight: 700; font-size: 20px; transition: opacity 0.25s ease, transform 0.25s ease; pointer-events: none; }
+.pm-tr.is-link:hover .pm-go, .pm-tr.is-link:focus-visible .pm-go { opacity: 1; transform: translate(0, -50%); }
+
 .pm-sec { display: inline-flex; align-items: center; margin-bottom: 6px; color: var(--c-red); font-weight: 700; font-size: 22px; letter-spacing: 0.1em; }
 .pm-sec span { margin-left: 4px; opacity: 0.5; }
 .pm-title { color: var(--c-navy); font-family: var(--f-body); font-weight: 700; font-size: 42px; line-height: 1.25; letter-spacing: 0.03em; white-space: nowrap; }
@@ -361,6 +373,10 @@
 .is-mobile .fa-bar { gap: 4px; margin-bottom: 10px; padding-right: 96px; }
 .is-mobile .fa-bar li { min-width: 0; flex: 1; height: 20px; padding: 0 2px; font-size: 9px; letter-spacing: 0; border-radius: 10px; }
 .is-mobile .pm-sec { margin-bottom: 2px; font-size: 12px; }
+.is-mobile .pm-outline { height: 24px; margin-bottom: 10px; gap: 8px; padding-right: 12px; font-size: 11px; }
+.is-mobile .pm-outline b { height: 18px; padding: 0 8px; font-size: 9px; }
+.is-mobile .pm-outline .num { font-size: 10px; }
+.is-mobile .slide--pm-dark .head--intro { position: absolute; z-index: 2; }
 .is-mobile .pm-title { margin-top: 0 !important; font-size: 18px; line-height: 1.35; white-space: normal; }
 .is-mobile .pm-sub { margin-top: 6px; gap: 8px; font-size: 11px; white-space: normal; align-items: flex-start; }
 .is-mobile .pm-tag { height: 20px; padding: 0 8px; font-size: 11px; border-radius: 10px; }
@@ -394,7 +410,8 @@
 .is-mobile .pm-stack { gap: 10px; }
 .is-mobile .pm-tw { overflow-x: auto; touch-action: pan-x pan-y; margin: 0 calc(var(--pad-x) * -1); padding: 0 var(--pad-x); }
 .is-mobile .pm-table { min-width: 100%; border-radius: 12px; }
-.is-mobile .pm-table:has(.pm-th:nth-child(4)) { min-width: 620px; }
+.is-mobile .pm-table { width: max-content; }
+.is-mobile .pm-tr { grid-template-columns: var(--cols-m, var(--cols)); }
 .is-mobile .pm-th, .is-mobile .pm-td, .is-mobile .pm-table.is-tall .pm-td, .is-mobile .pm-table.is-compact .pm-td, .is-mobile .pm-table.is-agenda .pm-td { padding: 7px 9px; font-size: 12px; }
 .is-mobile .pm-th { font-size: 11px; letter-spacing: 0.04em; }
 .is-mobile .pm-code, .is-mobile .pm-lv { min-width: 0; height: 20px; padding: 0 7px; font-size: 11px; }

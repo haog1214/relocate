@@ -83,9 +83,14 @@
 
   // 右上角的頁面切換點
   document.addEventListener("click", (e) => {
-    const b = e.target.closest(".pg-nav [data-go]");
+    const b = e.target.closest(".pg-nav [data-go], .pm-tr.is-link");
     if (b) go(Number(b.dataset.go));
   });
+  // 簡報大綱的議程列：鍵盤 Enter 也能前往
+  document.addEventListener("keydown", (e) => {
+    const r = e.target.closest && e.target.closest(".pm-tr.is-link");
+    if (r && e.key === "Enter") { e.preventDefault(); e.stopPropagation(); go(Number(r.dataset.go)); }
+  }, true);
 
   const start = () => jumpTo(fromHash());
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(start);

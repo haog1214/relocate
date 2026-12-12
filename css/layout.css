@@ -290,6 +290,9 @@
   background: transparent;
 }
 .tab:first-child { margin-top: 0; }
+/* 簡報大綱頁籤：與各單元之間多留一段距離，右側顯示 OUTLINE */
+.tab--intro + .tab { margin-top: 24px; }
+.tab--intro .tab__no { font-size: 10px; letter-spacing: 0.16em; }
 .tab__btn {
   position: relative;
   z-index: 2;

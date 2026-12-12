@@ -34,11 +34,11 @@
         ${D.chapters
           .map(
             (c, k) => `
-          <li class="tab" data-ch="${k}">
-            <button class="tab__btn" data-jump="${pagesOf[k][0]}" aria-label="第 ${c.no} 單元：${c.zh}">
+          <li class="tab${c.intro ? " tab--intro" : ""}" data-ch="${k}">
+            <button class="tab__btn" data-jump="${pagesOf[k][0]}" aria-label="${c.intro ? c.zh : `第 ${c.no} 單元：${c.zh}`}">
               <span class="tab__ring" aria-hidden="true"></span>
               <span class="tab__name">${c.zh}</span>
-              <span class="tab__no">${c.no}</span>
+              <span class="tab__no">${c.intro ? "OUTLINE" : c.no}</span>
             </button>
             <span class="tab__dots">
               ${pagesOf[k]
@@ -94,7 +94,7 @@
 
     // 手機版上方列：目前單元名稱與頁面小圓點
     const chap = D.chapters[ch];
-    nowNo.textContent = chap.no;
+    nowNo.textContent = chap.intro ? "" : chap.no;
     nowName.textContent = chap.zh;
     nowDots.innerHTML = pagesOf[ch]
       .map((p) => `<i class="${p === index ? "is-here" : p < index ? "is-seen" : ""}"></i>`)

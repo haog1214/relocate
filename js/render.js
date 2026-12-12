@@ -224,16 +224,25 @@
     const name = owner(s);
     const d = (window.PM || {})[s.p] || {};
     const dark = d.kind === "overview";
-    return `
-      ${dark ? blobs(i, true) : ghost(ch.en)}
-      ${dark ? "" : PMPage.head(d)}
-      ${pgNav(s, i)}
+    const intro = !!ch.intro; // 簡報大綱：不顯示負責人
+    const chip = intro
+      ? ""
+      : `
       <aside class="owner-chip fx" aria-label="本頁負責人：${esc(name)}">
         <span class="t-label">IN CHARGE<span class="owner-chip__zh">負責人</span></span>
         <b>${esc(name)}</b>
         <span class="t-label owner-chip__pg">PAGE <b class="num">${pad(i + 1)}</b> / ${TOTAL}</span>
-      </aside>
-      ${PMPage.body(d)}
+      </aside>`;
+    const pages = D.slides.map((x, p) => (x.ch === s.ch && p > 0 ? p : -1)).filter((p) => p >= 0);
+    const info = intro
+      ? { step: pages.indexOf(i) + 1, total: pages.length, jump: (k) => D.slides.findIndex((x) => x.ch === k) }
+      : null;
+    return `
+      ${dark ? blobs(i, true) : ghost(ch.en)}
+      ${dark && !intro ? "" : PMPage.head(d, info)}
+      ${pgNav(s, i)}
+      ${chip}
+      ${PMPage.body(d, info)}
       ${dark ? "" : PMPage.loader()}`;
   }
 
@@ -245,7 +254,7 @@
     D.slides.forEach((s, i) => {
       if (i === 0) return; // 封面寫在 index.html
       const el = document.createElement("section");
-      el.className = `slide slide--${s.type}${s.type === "pm" && (window.PM || {})[s.p]?.kind === "overview" ? " slide--pm-dark" : ""}`;
+      el.className = `slide slide--${s.type}${s.type === "pm" && (window.PM || {})[s.p]?.kind === "overview" ? " slide--pm-dark" : ""}${D.chapters[s.ch] && D.chapters[s.ch].intro ? " slide--intro" : ""}`;
       el.dataset.index = i;
       el.dataset.chapter = s.ch;
       el.setAttribute("aria-label", `第 ${i + 1} 頁，共 ${TOTAL} 頁：${topic(s)}`);

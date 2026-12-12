@@ -15,7 +15,18 @@
   const FA = ["起始", "規劃", "執行", "監視與管制", "結束"];
 
   /* ---------- 標題區：焦點領域、章節、標題、必備／加分與績效領域 ---------- */
-  function head(d) {
+  /* 簡報大綱的標示（取代焦點領域列）：OUTLINE｜簡報大綱｜01 / 03 */
+  const outline = (o) =>
+    `<p class="pm-outline fx"><b>OUTLINE</b><span>簡報大綱</span><span class="num">${String(o.step).padStart(2, "0")} / ${String(o.total).padStart(2, "0")}</span></p>`;
+
+  function head(d, intro) {
+    if (intro && d.kind === "overview") return `<header class="head head--pm head--intro">${outline(intro)}</header>`;
+    if (intro)
+      return `
+      <header class="head head--pm head--intro">
+        ${outline(intro)}
+        <h1 class="pm-title split">${esc(d.title)}</h1>
+      </header>`;
     return `
       <header class="head head--pm">
         <ol class="fa-bar fx" aria-label="焦點領域${d.fa != null ? "：" + FA[d.fa] : ""}">
@@ -30,6 +41,10 @@
   /* ---------- 區塊 ---------- */
   const B = {};
 
+  // 手機欄寬：固定欄縮為一半，彈性欄至少 150px，避免文字被擠成一字一行
+  const mobileCols = (w) =>
+    w.split(/\s+/).map((c) => (/px$/.test(c) ? Math.max(44, Math.round(parseFloat(c) * 0.5)) + "px" : /fr$/.test(c) ? `minmax(150px, ${c})` : c)).join(" ");
+  let JUMP = null; // 由 body() 設定：議程列對應的頁碼
   B.table = (b) => {
     const o = b;
     const has = (arr, k) => Array.isArray(arr) && arr.includes(k);
@@ -55,9 +70,13 @@
     const rowCls = (r) =>
       ["pm-tr", has(o.hi, r) && "is-hi", o.total === r && "is-total", has(o.warn, r) && "is-warn", has(o.alert, r) && "is-alert"].filter(Boolean).join(" ");
     return `
-      <div class="pm-tw"><div class="${cls}" role="table" style="--cols:${o.w}">
+      <div class="pm-tw"><div class="${cls}" role="table" style="--cols:${o.w};--cols-m:${mobileCols(o.w || "")}">
         <div class="pm-tr pm-tr--head" role="row">${o.head.map((h, c) => `<div class="pm-th${has(o.center, c) || has(o.num, c) && c > 0 ? " is-c" : ""}${o.dual && c === 2 ? " is-alt" : ""}" role="columnheader">${esc(h)}</div>`).join("")}</div>
-        ${o.rows.map((r, ri) => `<div class="${rowCls(ri)}" role="row"><i class="pm-tr__glow" aria-hidden="true"></i>${r.map((v, c) => cell(v, c, ri)).join("")}</div>`).join("")}
+        ${o.rows.map((r, ri) => {
+          const go = o.agenda && JUMP ? JUMP(ri) : -1; // 簡報大綱：點議程列跳到該單元
+          const link = go > 0 ? ` is-link" data-go="${go}" tabindex="0" aria-label="前往：${esc(r[1])}` : "";
+          return `<div class="${rowCls(ri)}${link}" role="row"><i class="pm-tr__glow" aria-hidden="true"></i>${r.map((v, c) => cell(v, c, ri)).join("")}${go > 0 ? `<i class="pm-go" aria-hidden="true">→</i>` : ""}</div>`;
+        }).join("")}
       </div></div>`;
   };
 
@@ -256,17 +275,20 @@
       </div>`;
   }
 
-  function body(d) {
+  function body(d, intro) {
     if (d.kind === "overview") return overview(d);
+    JUMP = intro && intro.jump;
     // 撐滿剩餘高度的列：最後一個不是「只有備註／橫幅」的列
     const light = (r) => r.items.every((it) => !Array.isArray(it) && ["note", "lines", "banner", "lead"].includes(it.t));
     let grow = d.body.length - 1;
     while (grow > 0 && light(d.body[grow])) grow--;
-    return `
+    const html = `
       <div class="pm">
         <i class="pm-scan" aria-hidden="true"></i>
         ${d.body.map((r, k) => `<div class="pm-row${k === grow ? " is-grow" : ""}" style="--cols:${r.cols}">${r.items.map((it) => `<div class="pm-col">${block(it)}</div>`).join("")}</div>`).join("")}
       </div>`;
+    JUMP = null;
+    return html;
   }
 
   /* 資料載入指示（右下角）：LOADING 0→100%，完成後淡出 */

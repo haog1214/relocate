@@ -15,7 +15,7 @@ window.DECK = {
   subtitle: "從關稅危機到泰國新局",
 
   chapters: [
-    { no: "01", en: "OVERVIEW",      zh: "開場與整合架構", owner: "車治德",         done: true },
+    { no: "00", en: "OUTLINE",       zh: "簡報大綱",       intro: true,             done: true }, // 簡報前的大綱：不顯示負責人
     { no: "02", en: "BACKGROUND",    zh: "背景與目的",     owner: "車治德",         done: true },
     { no: "03", en: "SCOPE",         zh: "範疇",           owner: "車治德",         done: true },
     { no: "04", en: "SCHEDULE",      zh: "時程",           owner: "陳胤瑾",         done: true },
@@ -31,7 +31,7 @@ window.DECK = {
   slides: [
     { type: "cover" },
 
-    /* 01 開場與整合架構（最終版 P.1～3） */
+    /* 簡報大綱（最終版 P.1～3「開場與整合架構」；不顯示負責人，議程可點選跳到各單元） */
     { type: "pm", ch: 0, p: 1 },
     { type: "pm", ch: 0, p: 2 },
     { type: "pm", ch: 0, p: 3 },
