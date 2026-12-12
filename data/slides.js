@@ -1,7 +1,7 @@
 /* =========================================================
    簡報內容資料
    - 內容依組長提供的最終版簡報（41 頁，Google 簡報），文字在 data/pm-data.js
-   - 改負責人：修改 chapters 裡的 owner（該單元所有頁面一起更新）
+   - 改負責人：修改 chapters 裡的 owner（該單元所有頁面一起更新）；不寫 owner 就不顯示負責人
      單頁要換人時，可在該頁另外加 owner: "姓名"
    - type 可用：
      cover（第 1 頁封面，寫在 index.html）
@@ -25,7 +25,7 @@ window.DECK = {
     { no: "08", en: "QUALITY",       zh: "品質",           owner: "詹淳皓／蘇沁榆", done: true },
     { no: "09", en: "RISK",          zh: "風險",           owner: "張鈞雅",         done: true },
     { no: "10", en: "PROCUREMENT",   zh: "採購",           owner: "梁家豪",         done: true },
-    { no: "11", en: "INTEGRATION",   zh: "整合審查與結語", owner: "車治德",         done: true }
+    { no: "11", en: "INTEGRATION",   zh: "整合審查與結語",                          done: true }  // 不顯示負責人
   ],
 
   slides: [

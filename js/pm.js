@@ -48,7 +48,7 @@
   B.table = (b) => {
     const o = b;
     const has = (arr, k) => Array.isArray(arr) && arr.includes(k);
-    const cls = ["pm-table", o.tall && "is-tall", o.compact && "is-compact", o.dual && "is-dual", o.agenda && "is-agenda"].filter(Boolean).join(" ");
+    const cls = ["pm-table", o.dark && "is-dark", o.tall && "is-tall", o.compact && "is-compact", o.dual && "is-dual", o.agenda && "is-agenda"].filter(Boolean).join(" ");
     const cell = (v, c, r) => {
       let inner = esc(v);
       let k = "pm-td";
@@ -73,7 +73,7 @@
       <div class="pm-tw"><div class="${cls}" role="table" style="--cols:${o.w};--cols-m:${mobileCols(o.w || "")}">
         <div class="pm-tr pm-tr--head" role="row">${o.head.map((h, c) => `<div class="pm-th${has(o.center, c) || has(o.num, c) && c > 0 ? " is-c" : ""}${o.dual && c === 2 ? " is-alt" : ""}" role="columnheader">${esc(h)}</div>`).join("")}</div>
         ${o.rows.map((r, ri) => {
-          const go = o.agenda && JUMP ? JUMP(ri) : -1; // 簡報大綱：點議程列跳到該單元
+          const go = o.agenda && JUMP ? JUMP(ri + (o.offset || 0)) : -1; // 簡報大綱：點議程列跳到該單元
           const link = go > 0 ? ` is-link" data-go="${go}" tabindex="0" aria-label="前往：${esc(r[1])}` : "";
           return `<div class="${rowCls(ri)}${link}" role="row"><i class="pm-tr__glow" aria-hidden="true"></i>${r.map((v, c) => cell(v, c, ri)).join("")}${go > 0 ? `<i class="pm-go" aria-hidden="true">→</i>` : ""}</div>`;
         }).join("")}
@@ -255,6 +255,14 @@
   }
 
   /* 開場第 1 頁：專案概要（深色） */
+  /* 專案概要頁下方的議程：取第 2 頁議程表，1～6 放左欄、7～11 放右欄 */
+  function ovAgenda() {
+    const t = (((window.PM || {})[2] || {}).body || []).flatMap((r) => r.items).find((b) => b && b.agenda);
+    if (!t) return "";
+    const half = (rows, offset) => B.table({ ...t, rows, offset, dark: true, compact: false });
+    return `<div class="pm-ov__agenda">${half(t.rows.slice(0, 6), 0)}${half(t.rows.slice(6), 6)}</div>`;
+  }
+
   function overview(d) {
     return `
       <div class="pm pm--overview">
@@ -272,12 +280,17 @@
             )
             .join("")}
         </div>
+        ${ovAgenda()}
       </div>`;
   }
 
   function body(d, intro) {
-    if (d.kind === "overview") return overview(d);
     JUMP = intro && intro.jump;
+    if (d.kind === "overview") {
+      const h = overview(d);
+      JUMP = null;
+      return h;
+    }
     // 撐滿剩餘高度的列：最後一個不是「只有備註／橫幅」的列
     const light = (r) => r.items.every((it) => !Array.isArray(it) && ["note", "lines", "banner", "lead"].includes(it.t));
     let grow = d.body.length - 1;

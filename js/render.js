@@ -6,7 +6,8 @@
   const TOTAL = D.slides.length;
   const pad = (n) => String(n).padStart(2, "0");
   const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const owner = (s) => s.owner || (D.chapters[s.ch] && D.chapters[s.ch].owner) || "未指定";
+  // 沒有 owner 的單元（簡報大綱、整合審查與結語）不顯示負責人
+  const owner = (s) => s.owner || (D.chapters[s.ch] && D.chapters[s.ch].owner) || "";
   const topic = (s) => (s.type === "pm" && window.PM && PM[s.p] ? PM[s.p].title : s.title) || (D.chapters[s.ch] && D.chapters[s.ch].zh) || "";
 
   /* ---------- 共用片段 ---------- */
@@ -25,6 +26,7 @@
   function glass(s, i, dark) {
     const ch = D.chapters[s.ch];
     const name = owner(s);
+    if (!name) return "";
     const long = [...name].length > 4 ? " glass__name--long" : "";
     return `
       <aside class="glass${dark ? " glass--dark" : ""}" aria-label="本頁負責人：${esc(owner(s))}">
@@ -225,7 +227,7 @@
     const d = (window.PM || {})[s.p] || {};
     const dark = d.kind === "overview";
     const intro = !!ch.intro; // 簡報大綱：不顯示負責人
-    const chip = intro
+    const chip = intro || !name
       ? ""
       : `
       <aside class="owner-chip fx" aria-label="本頁負責人：${esc(name)}">

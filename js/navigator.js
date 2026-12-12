@@ -83,7 +83,7 @@
 
   // 右上角的頁面切換點
   document.addEventListener("click", (e) => {
-    const b = e.target.closest(".pg-nav [data-go], .pm-tr.is-link");
+    const b = e.target.closest(".pg-nav [data-go], .is-link[data-go]");
     if (b) go(Number(b.dataset.go));
   });
   // 簡報大綱的議程列：鍵盤 Enter 也能前往
