@@ -1,6 +1,6 @@
 /* =========================================================
-   pm.js — 專案管理計畫書（整合版）內容頁
-   - 內容在 data/pm-data.js（照最終版簡報原文），這裡只負責版面與動畫
+   pm.js — 內容頁（五大流程整編版）
+   - 內容在 data/pm-data.js（照最新版簡報原文），這裡只負責版面與動畫
    - render.js 遇到 type: "pm" 時呼叫 PMPage.head() / PMPage.body()
    - 桌機：內容區以 1400×760 設計，畫面較矮時由 PMPage.fit() 等比縮小
    - 手機：內容改成直向堆疊、可上下捲動（css/pm.css 的 .is-mobile 規則）
@@ -8,235 +8,298 @@
    ========================================================= */
 (function () {
   const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const pad2 = (n) => String(n).padStart(2, "0");
   const BODY_W = 1400;
   const BODY_H = 760;
-  const TOP = 236;   // 內容區上緣（標題、績效領域下方）
-  const BOTTOM = 46; // 內容區下方保留
-  const FA = ["起始", "規劃", "執行", "監視與管制", "結束"];
+  const TOP = 236;   // 內容區上緣（標題下方）
+  const BOTTOM = 40; // 內容區下方保留
+  const FA = ["起始", "規劃", "執行", "監控", "結束"];
+  let CTX = {}; // 由 body() 設定：jump(章) / page(原簡報頁碼) → 網頁頁碼
 
-  /* ---------- 標題區：焦點領域、章節、標題、必備／加分與績效領域 ---------- */
-  /* 簡報大綱的標示（取代焦點領域列）：OUTLINE｜簡報大綱｜01 / 03 */
-  const outline = (o) =>
-    `<p class="pm-outline fx"><b>OUTLINE</b><span>簡報大綱</span><span class="num">${String(o.step).padStart(2, "0")} / ${String(o.total).padStart(2, "0")}</span></p>`;
+  // 可點選前往：data-go 交給 navigator.js
+  const go = (n, label) => (n > 0 ? ` is-link" data-go="${n}" tabindex="0" aria-label="前往：${esc(label)}` : "");
+  // 「輸出 → …」：箭頭前為標籤、後為內容
+  const outLine = (t) => {
+    const k = t.indexOf("→");
+    return k < 0 ? esc(t) : `<span>${esc(t.slice(0, k).trim())}</span><i aria-hidden="true">→</i><b>${esc(t.slice(k + 1).trim())}</b>`;
+  };
 
-  function head(d, intro) {
-    if (intro && d.kind === "overview") return `<header class="head head--pm head--intro">${outline(intro)}</header>`;
-    if (intro)
-      return `
-      <header class="head head--pm head--intro">
-        ${outline(intro)}
-        <h1 class="pm-title split">${esc(d.title)}</h1>
-      </header>`;
+  /* ---------- 標題區 ---------- */
+  /* 簡報大綱的標示（取代五大流程列）：OUTLINE｜簡報大綱｜01 / 04 */
+  const outline = (o) => `<p class="pm-outline fx"><b>OUTLINE</b><span>簡報大綱</span><span class="num">${pad2(o.step)} / ${pad2(o.total)}</span></p>`;
+
+  function head(d, ctx) {
+    const intro = ctx && ctx.intro;
+    if (d.kind === "overview") return intro ? `<header class="head head--pm head--intro">${outline(ctx)}</header>` : "";
+    const top = intro
+      ? outline(ctx)
+      : `<ol class="fa-bar fx" aria-label="五大流程：${FA[d.fa] || ""}">
+          ${FA.map((f, k) => `<li class="${k === d.fa ? "is-on" : k < d.fa ? "is-past" : ""}"${k === d.fa ? ' aria-current="true"' : ""}><i aria-hidden="true"></i><span><b class="num">${k + 1}</b>${f}</span></li>`).join("")}
+        </ol>`;
     return `
-      <header class="head head--pm">
-        <ol class="fa-bar fx" aria-label="焦點領域${d.fa != null ? "：" + FA[d.fa] : ""}">
-          ${FA.map((f, k) => `<li class="${k === d.fa ? "is-on" : ""}"${k === d.fa ? ' aria-current="true"' : ""}><i aria-hidden="true"></i><span>${f}</span></li>`).join("")}
-        </ol>
-        ${d.sec ? `<p class="pm-sec fx">${esc(d.sec)}<span aria-hidden="true">｜</span></p>` : ""}
+      <header class="head head--pm${intro ? " head--intro" : ""}">
+        ${top}
         <h1 class="pm-title split">${esc(d.title)}</h1>
-        ${d.tag || d.sub ? `<p class="pm-sub fx">${d.tag ? `<span class="pm-tag pm-tag--${d.tag === "必備" ? "must" : "plus"}">${esc(d.tag)}</span>` : ""}${esc(d.sub || "")}</p>` : ""}
+        ${d.sub ? `<p class="pm-sub fx">${esc(d.sub)}</p>` : ""}
       </header>`;
   }
 
   /* ---------- 區塊 ---------- */
   const B = {};
 
-  // 手機欄寬：固定欄縮為一半，彈性欄至少 150px，避免文字被擠成一字一行
+  // 手機欄寬：固定欄縮為一半，彈性欄至少 120px
   const mobileCols = (w) =>
-    w.split(/\s+/).map((c) => (/px$/.test(c) ? Math.max(44, Math.round(parseFloat(c) * 0.5)) + "px" : /fr$/.test(c) ? `minmax(150px, ${c})` : c)).join(" ");
-  let JUMP = null; // 由 body() 設定：議程列對應的頁碼
-  B.table = (b) => {
-    const o = b;
+    w.split(/\s+/).map((c) => (/px$/.test(c) ? Math.max(44, Math.round(parseFloat(c) * 0.5)) + "px" : /fr$/.test(c) ? `minmax(120px, ${c})` : c)).join(" ");
+
+  B.table = (o) => {
     const has = (arr, k) => Array.isArray(arr) && arr.includes(k);
-    const cls = ["pm-table", o.dark && "is-dark", o.tall && "is-tall", o.compact && "is-compact", o.dual && "is-dual", o.agenda && "is-agenda"].filter(Boolean).join(" ");
-    const cell = (v, c, r) => {
-      let inner = esc(v);
+    const cell = (v, c) => {
       let k = "pm-td";
-      if (has(o.num, c)) k += " is-num";
       if (has(o.bold, c)) k += " is-b";
       if (has(o.center, c)) k += " is-c";
       if (o.strong === c) k += " is-strong";
-      if (o.freq === c) k += " is-freq";
-      if (o.code === c) inner = `<span class="pm-code">${inner}</span>`;
-      if (o.pill === c) inner = `<span class="pm-tag pm-tag--${v === "必備" ? "must" : "plus"}">${inner}</span>`;
-      if (o.level === c) inner = `<span class="pm-lv pm-lv--${{ 正常: 1, 預警: 2, 異常: 3, 重大: 4 }[v] || 1}">${inner}</span>`;
-      if (o.prio === c) inner = `<span class="pm-lv pm-lv--${{ 最高: 4, 高: 3, 中: 1 }[v] || 1}">${inner}</span>`;
-      if (o.risk === c) inner = `<span class="pm-lv pm-lv--${v === "高" ? 4 : 2}">${inner}</span>`;
-      if (o.src === c) inner = `<span class="pm-src">${inner}</span>`;
-      if (o.mile && c === 0) inner = `<span class="pm-mile"><i aria-hidden="true"></i>${inner}</span>`;
-      if (o.agenda && c === 1) inner = inner.replace(/（(必備|加分)）/, (m, t) => `<span class="pm-agenda-tag pm-agenda-tag--${t === "必備" ? "must" : "plus"}">（${t}）</span>`);
-      return `<div class="${k}" role="cell">${inner}</div>`;
+      return `<div class="${k}" role="cell">${esc(v)}</div>`;
     };
-    const rowCls = (r) =>
-      ["pm-tr", has(o.hi, r) && "is-hi", o.total === r && "is-total", has(o.warn, r) && "is-warn", has(o.alert, r) && "is-alert"].filter(Boolean).join(" ");
     return `
-      <div class="pm-tw"><div class="${cls}" role="table" style="--cols:${o.w};--cols-m:${mobileCols(o.w || "")}">
-        <div class="pm-tr pm-tr--head" role="row">${o.head.map((h, c) => `<div class="pm-th${has(o.center, c) || has(o.num, c) && c > 0 ? " is-c" : ""}${o.dual && c === 2 ? " is-alt" : ""}" role="columnheader">${esc(h)}</div>`).join("")}</div>
-        ${o.rows.map((r, ri) => {
-          const go = o.agenda && JUMP ? JUMP(ri + (o.offset || 0)) : -1; // 簡報大綱：點議程列跳到該單元
-          const link = go > 0 ? ` is-link" data-go="${go}" tabindex="0" aria-label="前往：${esc(r[1])}` : "";
-          return `<div class="${rowCls(ri)}${link}" role="row"><i class="pm-tr__glow" aria-hidden="true"></i>${r.map((v, c) => cell(v, c, ri)).join("")}${go > 0 ? `<i class="pm-go" aria-hidden="true">→</i>` : ""}</div>`;
-        }).join("")}
+      <div class="pm-tw"><div class="pm-table" role="table" style="--cols:${o.w};--cols-m:${mobileCols(o.w || "")}">
+        <div class="pm-tr pm-tr--head" role="row">${o.head.map((h, c) => `<div class="pm-th${has(o.center, c) ? " is-c" : ""}" role="columnheader">${esc(h)}</div>`).join("")}</div>
+        ${o.rows.map((r) => `<div class="pm-tr" role="row"><i class="pm-tr__glow" aria-hidden="true"></i>${r.map(cell).join("")}</div>`).join("")}
       </div></div>`;
   };
 
-  B.card = (b) => {
-    let inner = "";
-    if (b.ms) {
-      inner = `<ol class="pm-ms">${b.ms.map(([d, t]) => `<li class="pm-li"><b class="num">${esc(d)}</b><span>${esc(t)}</span></li>`).join("")}</ol>`;
-    } else {
-      if (b.rbs) inner += `<ul class="pm-rbs">${b.rbs.map(([k, v]) => `<li class="pm-li"><b>${esc(k)}</b><span>：${esc(v)}</span></li>`).join("")}</ul>`;
-      if (b.list) inner += `<ul class="pm-list">${b.list.map((t) => `<li class="pm-li">${esc(t)}</li>`).join("")}</ul>`;
-    }
-    return `
-      <section class="pm-card pm-card--${b.tone || "n"}">
+  /* 工作分工：組員｜單元｜本簡報對應頁面（頁面可點） */
+  B.team = (o) => `
+      <div class="pm-tw"><div class="pm-table pm-team" role="table">
+        <div class="pm-tr pm-tr--head" role="row">${o.head.map((h) => `<div class="pm-th" role="columnheader">${esc(h)}</div>`).join("")}</div>
+        ${o.rows
+          .map(
+            ([who, unit, refs]) => `
+        <div class="pm-tr" role="row"><i class="pm-tr__glow" aria-hidden="true"></i>
+          <div class="pm-td is-b" role="cell">${esc(who)}</div>
+          <div class="pm-td" role="cell">${esc(unit)}</div>
+          <div class="pm-td pm-team__refs" role="cell">${refs
+            .map(([p, t]) => {
+              const n = CTX.page ? CTX.page(p) : -1;
+              return `<button type="button" class="pm-ref${go(n, t)}"><b class="num">P.${pad2(n + 1)}</b>${esc(t)}<i aria-hidden="true">→</i></button>`;
+            })
+            .join("")}</div>
+        </div>`
+          )
+          .join("")}
+      </div></div>`;
+
+  B.card = (b) => `
+      <section class="pm-card pm-card--${b.tone || "n"} pmx">
         <h3 class="pm-card__h"><i class="pm-card__bar" aria-hidden="true"></i><span>${esc(b.h)}</span></h3>
-        <div class="pm-card__body">${inner}</div>
+        <div class="pm-card__body"><ul class="pm-list">${b.list.map((t) => `<li class="pm-li">${esc(t)}</li>`).join("")}</ul></div>
       </section>`;
-  };
 
-  B.stat = (b) => `
-      <div class="pm-stat pm-stat--${b.tone || "n"}${b.small ? " is-small" : ""}">
-        <p class="pm-stat__v num">${b.pre ? `<small>${esc(b.pre.trim())}</small>` : ""}<span class="count" data-to="${b.v}">0</span><small>${esc(b.unit || "")}</small></p>
-        <p class="pm-stat__l">${esc(b.label)}</p>
-      </div>`;
-
-  B.note = (b) => `<p class="pm-note${b.tone === "box" ? " pm-note--box" : ""}">${esc(b.text)}</p>`;
-  B.lines = (b) =>
-    `<p class="pm-note pm-note--box pm-note--lines">${esc(b.text).replace(/(IQC|IPQC|FQC|OQC)/g, '<b class="pm-code">$1</b>')}</p>`;
-  B.lead = (b) => `<p class="pm-lead">${esc(b.text)}</p>`;
+  B.note = (b) => `<p class="pm-note pm-note--${b.tone || "n"} pmx">${esc(b.text)}</p>`;
+  B.h = (b) => `<h3 class="pm-h pmx">${esc(b.text)}</h3>`;
   B.banner = (b) => `<p class="pm-banner"><span>${esc(b.text)}</span></p>`;
+  B.pair = (b) => `<div class="pm-pair t-${b.tone} pmx"><b>${esc(b.h)}</b><span>${esc(b.text)}</span></div>`;
 
-  /* WBS：第一層六項，各自往下列出第二層工作包 */
-  B.wbs = (b) => `
-      <div class="wbs">
-        <div class="wbs__root">${esc(b.root)}</div>
-        <div class="wbs__bus" aria-hidden="true"><i class="wbs-line wbs-line--v"></i><i class="wbs-line wbs-line--h"></i></div>
-        <div class="wbs__cols">
-          ${b.l1
-            .map(
-              ([h, items]) => `
-          <div class="wbs__col">
-            <i class="wbs-line wbs-line--drop" aria-hidden="true"></i>
-            <div class="wbs__l1">${esc(h)}</div>
-            <ul class="wbs__l2">${items.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
-          </div>`
-            )
-            .join("")}
-        </div>
-      </div>`;
+  /* 編號列：圓形編號＋標題＋說明 */
+  B.steps = (b) => `
+      <ol class="pm-steps${b.compact ? " is-compact" : ""}">
+        ${b.items.map((s) => `<li class="pm-step t-${s.tone} pmx"><i class="pm-dot num">${s.n}</i><b>${esc(s.h)}</b><span>${esc(s.t)}</span></li>`).join("")}
+      </ol>`;
 
-  /* 範疇基準等式：範疇說明書＋WBS＋WBS 字典＝範疇基準 */
-  B.eq = (b) => `
-      <div class="pm-eq">
-        ${b.parts
-          .map(
-            ([h, t], k) => `${k ? `<span class="pm-eq__op" aria-hidden="true">＋</span>` : ""}
-        <div class="pm-eq__box${k === b.hi ? " is-hi" : ""}"><b>${esc(h)}</b><span>${esc(t)}</span></div>`
-          )
-          .join("")}
-        <span class="pm-eq__op pm-eq__op--eq">＝ ${esc(b.result)}</span>
-      </div>`;
-
-  /* 預算結構：工作包目標成本＋應變＋管理 的比例條與等式 */
-  B.budget = (b) => {
-    const total = b.segs.reduce((a, s) => a + s[1], 0);
-    return `
-      <div class="pm-budget">
-        <div class="pm-budget__bar">
-          ${b.segs.map(([t, v, tone]) => `<div class="pm-budget__seg pm-budget__seg--${tone}" style="width:${((v / total) * 100).toFixed(2)}%"><span>${esc(t)}</span></div>`).join("")}
-        </div>
-        <p class="pm-budget__eq">
-          ${b.eq
-            .map(([t, v], k) => `${k === 1 ? `<i>＋</i>` : k === 2 ? `<i>＝</i>` : ""}<span>${esc(t)} <b class="num count" data-to="${v}" data-comma="1">0</b></span>`)
-            .join("")}
-        </p>
-      </div>`;
-  };
-
-  /* 甘特圖：依日期換算位置；要徑紅色、有浮時藍色 */
-  B.gantt = (b) => {
-    const t0 = Date.parse(b.start);
-    const t1 = Date.parse(b.end);
-    const pct = (d) => (((Date.parse(d) - t0) / (t1 - t0)) * 100).toFixed(3);
-    const monthStarts = b.months.map((_, k) => {
-      const d = new Date(Date.UTC(2026, 11 + k, 1));
-      return pct(d.toISOString().slice(0, 10));
-    });
-    const join = pct("2027-05-16");
-    return `
-      <div class="gantt">
-        <div class="gantt__head">
-          <span></span>
-          <div class="gantt__months">${b.months.map((m, k) => `<span style="left:${monthStarts[k]}%">${esc(m)}</span>`).join("")}</div>
-        </div>
-        <div class="gantt__rows">
-          <div class="gantt__grid" aria-hidden="true">
-            ${monthStarts.map((p) => `<i style="left:${p}%"></i>`).join("")}
-            <i class="gantt__join" style="left:${join}%"></i>
-          </div>
-          ${b.bars
-            .map(
-              ([name, s, e, label, crit]) => `
-          <div class="gantt__row">
-            <span class="gantt__name">${esc(name)}</span>
-            <div class="gantt__track">
-              <i class="gantt__bar${crit ? " is-crit" : ""}" style="left:${pct(s)}%;width:${(pct(e) - pct(s)).toFixed(3)}%"></i>
-              <span class="gantt__date num" style="${pct(e) > 88 ? `right:calc(${(100 - pct(s)).toFixed(3)}% + 12px)` : `left:calc(${pct(e)}% + 12px)`}">${esc(label)}</span>
-            </div>
-          </div>`
-            )
-            .join("")}
-        </div>
-        <p class="gantt__legend"><span class="is-crit">${esc(b.legend[0])}</span><span>${esc(b.legend[1])}</span></p>
-      </div>`;
-  };
-
-  /* 溝通橋梁：專案經理居中，四個方向 */
-  B.hub = (b) => {
-    const pos = { tl: [24, 20], tr: [76, 20], bl: [24, 80], br: [76, 80] };
-    return `
-      <div class="hub">
-        <svg class="hub__lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-          ${b.nodes.map(([, , , p]) => `<path class="draw" d="M50 50 L${pos[p][0]} ${pos[p][1]}" vector-effect="non-scaling-stroke"/>`).join("")}
-        </svg>
-        <div class="hub__center"><span class="hub__ring" aria-hidden="true"></span><b>${esc(b.center)}</b></div>
-        ${b.nodes
-          .map(
-            ([h, t, tone, p]) => `
-        <section class="hub__node hub__node--${p} pm-card--${tone}" data-pos="${p}">
-          <h3 class="pm-card__h"><i class="pm-card__bar" aria-hidden="true"></i><span>${esc(h)}</span></h3>
-          <p>${esc(t)}</p>
-        </section>`
-          )
-          .join("")}
-      </div>`;
-  };
-
-  /* 溝通節奏：六個時間點 */
-  B.cadence = (b) => `
-      <ol class="cadence">
+  /* 五大流程鏈：編號、流程、問題、輸出、時間（大綱頁可點選前往該流程） */
+  B.flow = (b) => `
+      <ol class="pm-flow${b.loop ? " is-loop" : ""}">
         ${b.items
           .map(
-            ([when, h, t, tone]) => `
-        <li class="cadence__item cadence__item--${tone}">
-          <span class="cadence__when">${esc(when)}</span>
-          <b>${esc(h)}</b>
-          <span class="cadence__txt">${esc(t)}</span>
+            (s, k) => `${k ? `<li class="pm-flow__arrow t-${b.items[k - 1].tone}" aria-hidden="true"><i></i></li>` : ""}
+        <li class="pm-flow__item t-${s.tone} pmx${b.go && CTX.jump ? go(CTX.jump(s.n), s.name) : ""}">
+          <i class="pm-dot pm-dot--lg num">${s.n}</i>
+          <b class="pm-flow__name">${esc(s.name)}</b>
+          <span class="pm-flow__q">${esc(s.q)}</span>
+          <span class="pm-flow__box">${esc(s.box)}</span>
+          ${s.time ? `<span class="pm-pill">${esc(s.time)}</span>` : ""}
         </li>`
           )
           .join("")}
       </ol>`;
 
-  /* 風險矩陣：P（橫）× I（縱），依風險值上色 */
+  /* 關稅堆疊長條 */
+  B.tariff = (b) => `
+      <div class="tariff">
+        ${b.bars
+          .map(
+            (bar) => `
+        <div class="tariff__col">
+          <b class="tariff__total num t-${bar.segs[0][2]}">${esc(bar.total)}</b>
+          <div class="tariff__stack" style="height:${((bar.segs.reduce((a, s) => a + s[1], 0) / b.max) * 100).toFixed(2)}%">
+            ${bar.segs.map(([t, v, tone]) => `<div class="tariff__seg bg-${tone}" style="flex:${v}"><span>${esc(t)}</span></div>`).join("")}
+          </div>
+          <span class="tariff__name">${esc(bar.name)}</span>
+        </div>`
+          )
+          .join("")}
+      </div>`;
+
+  B.delta = (b) => `<div class="pm-delta"><b class="num">${esc(b.v)}</b><span>${esc(b.unit)}</span></div>`;
+
+  /* 邊界大數字卡 */
+  B.kpi = (b) => `
+      <div class="pm-kpi t-${b.tone} pmx">
+        <p class="pm-kpi__v num">${esc(b.v)}<small>${esc(b.unit)}</small></p>
+        <b>${esc(b.h)}</b>
+        <span>${esc(b.sub)}</span>
+      </div>`;
+  B.nodo = (b) => `<div class="pm-nodo pmx"><b>${esc(b.h)}</b>${b.list.map((t) => `<span>${esc(t)}</span>`).join("")}</div>`;
+
+  /* 磚塊：色條＋（編號／圖示）＋標題＋說明＋小字／膠囊 */
+  B.tiles = (b) => `
+      <div class="pm-tiles" style="--n:${b.cols}">
+        ${b.items
+          .map(
+            (s, k) => `
+        <div class="pm-tile t-${s.tone} pmx${s.icon ? " has-icon" : ""}">
+          ${b.num ? `<i class="pm-dot num">${k + 1}</i>` : s.icon ? `<i class="pm-dot pm-dot--icon">${esc(s.icon)}</i>` : ""}
+          <div class="pm-tile__txt">
+            <b class="pm-tile__h">${esc(s.h)}</b>
+            ${s.t ? `<span class="pm-tile__t">${esc(s.t)}</span>` : ""}
+            ${s.s ? `<span class="pm-tile__s">${esc(s.s)}</span>` : ""}
+            ${s.pill ? `<span class="pm-pill">${esc(s.pill)}</span>` : ""}
+          </div>
+        </div>`
+          )
+          .join("")}
+      </div>`;
+
+  /* 九個計畫環繞整合基準 */
+  B.orbit = (b) => {
+    const n = b.nodes.length;
+    const pos = b.nodes.map((_, k) => {
+      const a = -Math.PI / 2 + (k * 2 * Math.PI) / n;
+      return [50 + 40 * Math.cos(a), 50 + 41 * Math.sin(a)];
+    });
+    return `
+      <div class="orbit">
+        <svg class="orbit__lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          ${pos.map(([x, y]) => `<line x1="50" y1="50" x2="${x.toFixed(2)}" y2="${y.toFixed(2)}" vector-effect="non-scaling-stroke"/>`).join("")}
+        </svg>
+        <div class="orbit__center"><i class="orbit__ring" aria-hidden="true"></i><b>${esc(b.center)}</b><span class="num">${esc(b.core)}</span></div>
+        ${b.nodes.map(([t, tone], k) => `<div class="orbit__node t-${tone}" style="left:${pos[k][0].toFixed(2)}%;top:${pos[k][1].toFixed(2)}%"><span>${esc(t)}</span></div>`).join("")}
+      </div>`;
+  };
+
+  /* WBS 工作包與目標成本長條 */
+  B.wbsbar = (b) => `
+      <div class="wbsbar">
+        <p class="wbsbar__label">${esc(b.label)}</p>
+        ${b.rows
+          .map(
+            ([name, date, v, label, tone]) => `
+        <div class="wbsbar__row t-${tone} pmx">
+          <div class="wbsbar__name"><b>${esc(name)}</b><span class="num">${esc(date)}</span></div>
+          <div class="wbsbar__track"><i class="wbsbar__bar bg-${tone}" style="width:${v ? Math.max(0.8, (v / b.max) * 100).toFixed(2) : 1.2}%"></i></div>
+          <b class="wbsbar__v num">${esc(label)}</b>
+        </div>`
+          )
+          .join("")}
+      </div>`;
+
+  B.dots = (b) => `
+      <section class="pm-dots pmx">
+        <h3>${esc(b.h)}</h3>
+        <ul>${b.items.map(([t, tone]) => `<li class="pm-li"><i class="bg-${tone}"></i>${esc(t)}</li>`).join("")}</ul>
+      </section>`;
+
+  /* 甘特圖：月份欄＋各路徑長條＋5/16 匯流線 */
+  B.gantt = (b) => {
+    const t0 = Date.parse(b.start);
+    const t1 = Date.parse(b.end);
+    const pct = (d) => ((Date.parse(d) - t0) / (t1 - t0)) * 100;
+    return `
+      <div class="gantt">
+        <div class="gantt__head"><span></span><div class="gantt__months">${b.months.map((m) => `<span>${esc(m)}</span>`).join("")}</div></div>
+        <div class="gantt__rows">
+          <div class="gantt__grid" aria-hidden="true">${b.months.map(() => "<i></i>").join("")}
+            <span class="gantt__join" style="left:${pct(b.join).toFixed(2)}%"><em>${esc(b.joinLabel)}</em></span>
+          </div>
+          ${b.bars
+            .map(
+              ([name, s, e, tone]) => `
+          <div class="gantt__row">
+            <span class="gantt__name">${esc(name)}</span>
+            <div class="gantt__track"><i class="gantt__bar bg-${tone}" style="left:${pct(s).toFixed(2)}%;width:${(pct(e) - pct(s)).toFixed(2)}%"></i></div>
+          </div>`
+            )
+            .join("")}
+        </div>
+      </div>`;
+  };
+
+  /* 里程碑時間線：上下交錯 */
+  B.timeline = (b) => `
+      <div class="tline">
+        <i class="tline__axis" aria-hidden="true"></i>
+        ${b.items
+          .map(
+            ([d, t, side, hot], k) => `
+        <div class="tline__pt is-${side}${hot ? " is-hot" : ""}" style="left:${((k / (b.items.length - 1)) * 100).toFixed(2)}%">
+          <i class="tline__stem" aria-hidden="true"></i><i class="tline__dot" aria-hidden="true"></i>
+          <div class="tline__lab"><b class="num">${esc(d)}</b><span>${esc(t)}</span></div>
+        </div>`
+          )
+          .join("")}
+      </div>`;
+
+  /* 成本架構：比例條＋BAC／總預算刻度 */
+  B.costbar = (b) => {
+    const total = Math.max(...b.lines.map((l) => l[1]));
+    return `
+      <div class="costbar">
+        <div class="costbar__bar">${b.segs
+          .map(([t, v, w, tone]) => `<div class="costbar__seg bg-${tone}" style="width:${((w / total) * 100).toFixed(2)}%">${t ? `<span>${esc(t)}</span>` : ""}<b class="num">${esc(v)}</b></div>`)
+          .join("")}</div>
+        ${b.lines.map(([t, v, tone]) => `<div class="costbar__line t-${tone}" style="width:${((v / total) * 100).toFixed(2)}%"><i></i><span>${esc(t)}</span></div>`).join("")}
+      </div>`;
+  };
+
+  /* 品質關卡：四段卡片＋箭頭 */
+  B.stages = (b) => `
+      <div class="stages">
+        ${b.items
+          .map(
+            (s, k) => `${k ? `<span class="stages__arrow t-${b.items[k - 1].tone}" aria-hidden="true">→</span>` : ""}
+        <section class="stage t-${s.tone} pmx">
+          <h3 class="bg-${s.tone}">${esc(s.h)}</h3>
+          <ul>${s.list.map((t) => `<li class="pm-li">${esc(t)}</li>`).join("")}</ul>
+        </section>`
+          )
+          .join("")}
+      </div>`;
+
+  /* 權力／利益方格 */
+  B.quad = (b) => `
+      <div class="quad">
+        <span class="quad__y">${esc(b.y)}</span>
+        <div class="quad__grid">
+          ${b.cells
+            .map(
+              (c) => `
+          <div class="quad__cell${c.hot ? " is-hot" : ""} pmx">
+            <b>${esc(c.h)}</b>
+            ${c.chips.map((t) => `<span class="quad__chip">${esc(t)}</span>`).join("")}
+          </div>`
+            )
+            .join("")}
+        </div>
+        <span class="quad__x">${esc(b.x)}</span>
+      </div>`;
+
+  /* 風險矩陣：P（橫）× I（縱），格內為風險值 */
   B.matrix = (b) => {
     let cells = "";
     for (let i = 5; i >= 1; i--) {
       for (let p = 1; p <= 5; p++) {
         const v = p * i;
         const lv = v >= 15 ? "hi" : v >= 8 ? "mid" : "lo";
-        const txt = b.cells[`${p},${i}`];
-        cells += `<div class="mx__cell mx__cell--${lv}">${txt ? txt.split(" ").map((r) => `<span class="mx__chip">${esc(r)}</span>`).join("") : ""}</div>`;
+        cells += `<div class="mx__cell mx__cell--${lv} num">${b.values ? v : ""}</div>`;
       }
     }
     return `
@@ -249,58 +312,135 @@
       </div>`;
   };
 
+  B.risks = (b) => `
+      <ol class="risks">${b.items
+        .map(([code, t, v]) => `<li class="risks__item pmx"><span class="pm-code bg-r">${esc(code)}</span><b>${esc(t)}</b><em class="num">${v}</em></li>`)
+        .join("")}</ol>`;
+
+  /* 採購包 */
+  B.pkgs = (b) => `
+      <ol class="pkgs">${b.items
+        .map(([code, t, d, tone]) => `<li class="pkgs__item t-${tone} pmx"><span class="pm-code bg-${tone}">${esc(code)}</span><b>${esc(t)}</b><em class="num">${esc(d)}</em></li>`)
+        .join("")}</ol>`;
+
+  /* 付款證據鏈 */
+  B.chain = (b) => `
+      <ol class="chain">
+        <i class="chain__line" aria-hidden="true"></i>
+        ${b.items.map(([h, t, tone]) => `<li class="chain__item t-${tone} pmx"><i class="bg-${tone}"></i><b>${esc(h)}</b><span>${esc(t)}</span></li>`).join("")}
+      </ol>`;
+
+  /* 五條執行主軸 */
+  B.lanes = (b) => `
+      <ol class="lanes">${b.items
+        .map(
+          ([n, name, mid, res, tone]) => `
+        <li class="lanes__row t-${tone} pmx">
+          <i class="pm-dot num">${n}</i>
+          <b class="lanes__name">${esc(name)}</b>
+          <span class="lanes__arrow" aria-hidden="true">→</span>
+          <span class="lanes__mid">${esc(mid)}</span>
+          <span class="lanes__arrow" aria-hidden="true">→</span>
+          <b class="lanes__res">${esc(res)}</b>
+        </li>`
+        )
+        .join("")}</ol>`;
+
+  /* 試產就緒 Gate：未完成｜GO｜全數完成 */
+  B.gate = (b) => `
+      <div class="gate">
+        <div class="gate__side gate__side--no pmx"><b>${esc(b.no[0])}</b><span>${esc(b.no[1])}</span></div>
+        <div class="gate__go"><i class="gate__ring" aria-hidden="true"></i><b>${esc(b.go)}</b><span class="num">${esc(b.date)}</span></div>
+        <div class="gate__side gate__side--yes pmx"><b>${esc(b.yes[0])}</b><span>${esc(b.yes[1])}</span></div>
+      </div>`;
+
+  /* 三個關鍵日期 */
+  B.dates = (b) => `
+      <ol class="dates">${b.items
+        .map(
+          ([d, h, t, tone], k) => `${k ? `<li class="dates__arrow" aria-hidden="true"><i></i></li>` : ""}
+        <li class="dates__item t-${tone}">
+          <span class="dates__circle bg-${tone} num">${esc(d)}</span>
+          <b>${esc(h)}</b>
+          <span class="dates__box pmx">${esc(t)}</span>
+        </li>`
+        )
+        .join("")}</ol>`;
+
+  /* 變更控制六步驟 */
+  B.process = (b) => `
+      <ol class="proc">${b.items
+        .map(
+          ([h, t, tone], k) => `
+        <li class="proc__item t-${tone} pmx">
+          <i class="pm-dot num bg-${tone}">${k + 1}</i>
+          <b>${esc(h)}</b>
+          <span>${esc(t)}</span>
+        </li>`
+        )
+        .join("")}</ol>`;
+
+  /* 打勾／編號清單 */
+  B.checks = (b) => `
+      <ol class="checks">${b.items
+        .map(
+          ([m, h, t, tone]) => `
+        <li class="checks__row t-${tone} pmx">
+          <i class="checks__mark bg-${tone} num">${esc(m)}</i>
+          <b>${esc(h)}</b>
+          <span>${esc(t)}</span>
+        </li>`
+        )
+        .join("")}</ol>`;
+
   function block(b) {
     if (Array.isArray(b)) return `<div class="pm-stack">${b.map(block).join("")}</div>`;
     return B[b.t] ? B[b.t](b) : "";
   }
 
-  /* 開場第 1 頁：專案概要（深色） */
-  /* 專案概要頁下方的議程：取第 2 頁議程表，1～6 放左欄、7～11 放右欄 */
-  function ovAgenda() {
-    const t = (((window.PM || {})[2] || {}).body || []).flatMap((r) => r.items).find((b) => b && b.agenda);
-    if (!t) return "";
-    const half = (rows, offset) => B.table({ ...t, rows, offset, dark: true, compact: false });
-    return `<div class="pm-ov__agenda">${half(t.rows.slice(0, 6), 0)}${half(t.rows.slice(6), 6)}</div>`;
-  }
-
+  /* 簡報大綱第 1 頁：專案概要（深色） */
   function overview(d) {
     return `
       <div class="pm pm--overview">
-        <p class="t-label pm-ov__label">${esc(d.label)}</p>
-        <h1 class="pm-ov__title split">${esc(d.title)}</h1>
-        <p class="pm-ov__lead fx">${esc(d.lead)}</p>
-        <div class="pm-ov__stats">
-          ${d.stats
-            .map(
-              (s) => `
-          <div class="pm-ov__stat${s.long ? " is-long" : ""}${s.word ? " is-word" : ""}">
-            <p class="pm-ov__v num">${s.count != null ? `<span class="count" data-to="${s.count}"${s.comma ? ' data-comma="1"' : ""}>0</span>` : esc(s.v)}${s.unit ? `<small>${esc(s.unit)}</small>` : ""}</p>
-            <p class="pm-ov__sub">${esc(s.sub)}</p>
-          </div>`
-            )
-            .join("")}
+        <div class="pm-ov__main">
+          <p class="t-label pm-ov__label">${esc(d.label)}</p>
+          <h1 class="pm-ov__title">${d.title.map((t) => `<span class="split">${esc(t)}</span>`).join("")}</h1>
+          <p class="pm-ov__lead fx">${esc(d.lead)}</p>
+          <div class="pm-ov__stats">
+            ${d.stats
+              .map(
+                (s) => `
+            <div class="pm-ov__stat t-${s.tone}">
+              <p class="pm-ov__v num"><span class="count" data-to="${s.count}"${s.comma ? ' data-comma="1"' : ""}>0</span><small>${esc(s.unit)}</small></p>
+              <b class="pm-ov__h">${esc(s.h)}</b>
+              <p class="pm-ov__sub">${esc(s.sub)}</p>
+            </div>`
+              )
+              .join("")}
+          </div>
         </div>
-        ${ovAgenda()}
+        <aside class="pm-ov__team">
+          <p class="pm-ov__group">${esc(d.group)}</p>
+          <ul>${d.members.map((m) => `<li>${esc(m)}</li>`).join("")}</ul>
+          <p class="pm-ov__date num">${esc(d.date)}</p>
+        </aside>
       </div>`;
   }
 
-  function body(d, intro) {
-    JUMP = intro && intro.jump;
-    if (d.kind === "overview") {
-      const h = overview(d);
-      JUMP = null;
-      return h;
-    }
-    // 撐滿剩餘高度的列：最後一個不是「只有備註／橫幅」的列
-    const light = (r) => r.items.every((it) => !Array.isArray(it) && ["note", "lines", "banner", "lead"].includes(it.t));
+  function body(d, ctx) {
+    CTX = ctx || {};
+    if (d.kind === "overview") return overview(d);
+    // 撐滿剩餘高度的列：最後一個不是「只有備註／標題／橫幅」的列
+    const light = (r) => r.items.every((it) => !Array.isArray(it) && ["note", "h", "banner", "pair", "chain", "gate"].includes(it.t));
     let grow = d.body.length - 1;
     while (grow > 0 && light(d.body[grow])) grow--;
     const html = `
       <div class="pm">
         <i class="pm-scan" aria-hidden="true"></i>
         ${d.body.map((r, k) => `<div class="pm-row${k === grow ? " is-grow" : ""}" style="--cols:${r.cols}">${r.items.map((it) => `<div class="pm-col">${block(it)}</div>`).join("")}</div>`).join("")}
+        ${d.out ? `<p class="pm-out">${outLine(d.out)}</p>` : ""}
       </div>`;
-    JUMP = null;
+    CTX = {};
     return html;
   }
 
@@ -378,10 +518,19 @@
     if (!pm) return;
     const E = "expo.out";
     const mobile = window.Stage && Stage.mobile;
+    const pop = "back.out(1.8)";
 
-    // 焦點領域：目前階段的紅色填滿
+    // 五大流程列：目前流程填色
     const on = el.querySelector(".fa-bar li.is-on i");
     if (on) tl.from(on, { scaleX: 0, transformOrigin: "0 50%", duration: 0.8, ease: E }, 0.35);
+
+    // 專案概要（深色頁）
+    if (pm.classList.contains("pm--overview")) {
+      tl.from($$(".pm-ov__stat", pm), { y: 40, opacity: 0, scale: 0.94, duration: 0.9, ease: E, stagger: 0.12 }, 0.5)
+        .from(pm.querySelector(".pm-ov__team"), { x: 60, opacity: 0, rotationY: -25, transformPerspective: 1200, duration: 1, ease: E }, 0.4)
+        .from($$(".pm-ov__team li", pm), { y: 14, opacity: 0, duration: 0.45, ease: E, stagger: 0.05 }, 0.8);
+      return;
+    }
 
     // 右下角載入指示
     const load = el.querySelector(".pm-load");
@@ -401,7 +550,7 @@
     // 掃描線由左往右掃過，內容跟著顯影
     const scan = pm.querySelector(".pm-scan");
     if (scan && !mobile) {
-      tl.fromTo(pm, { clipPath: "inset(-40px 100% -40px 0)" }, { clipPath: "inset(-40px 0% -40px 0)", duration: 1.1, ease: "power3.inOut", clearProps: "clipPath" }, 0.2);
+      tl.fromTo(pm, { clipPath: "inset(-60px 100% -60px 0)" }, { clipPath: "inset(-60px 0% -60px 0)", duration: 1.1, ease: "power3.inOut", clearProps: "clipPath" }, 0.2);
       tl.fromTo(scan, { left: "0%", opacity: 1 }, { left: "100%", duration: 1.1, ease: "power3.inOut" }, 0.2).to(scan, { opacity: 0, duration: 0.25 }, 1.3);
     }
 
@@ -410,75 +559,82 @@
       const at = 0.3 + ti * 0.15;
       tl.from(t.querySelector(".pm-tr--head"), { scaleX: 0, transformOrigin: "0 50%", duration: 0.7, ease: E }, at);
       const rows = $$(".pm-tr:not(.pm-tr--head)", t);
-      tl.from(rows, { x: -36, opacity: 0, duration: 0.6, ease: E, stagger: 0.045 }, at + 0.2);
-      tl.fromTo($$(".pm-tr__glow", t), { opacity: 0.9 }, { opacity: 0, duration: 0.7, ease: "power2.out", stagger: 0.045 }, at + 0.3);
+      tl.from(rows, { x: -36, opacity: 0, duration: 0.6, ease: E, stagger: 0.05 }, at + 0.2);
+      tl.fromTo($$(".pm-tr__glow", t), { opacity: 0.9 }, { opacity: 0, duration: 0.7, ease: "power2.out", stagger: 0.05 }, at + 0.3);
+      tl.from($$(".pm-ref", t), { scale: 0.6, opacity: 0, duration: 0.5, ease: pop, stagger: 0.04 }, at + 0.5);
     });
 
-    // 卡片：翻起 → 標題色條展開 → 條列逐項出現
-    const cards = $$(".pm-card, .hub__node", pm);
-    if (cards.length) {
-      tl.from(cards, { y: 46, opacity: 0, rotationX: -18, transformPerspective: 1200, transformOrigin: "50% 0", duration: 0.9, ease: E, stagger: 0.12 }, 0.35);
-      tl.from($$(".pm-card__bar", pm), { scaleX: 0, transformOrigin: "0 50%", duration: 0.7, ease: E, stagger: 0.12 }, 0.45);
-      tl.from($$(".pm-li", pm), { x: -18, opacity: 0, duration: 0.5, ease: E, stagger: 0.035 }, 0.7);
-    }
+    // 一般區塊：依序浮現（卡片翻起、磚塊、清單列）
+    const items = $$(".pmx", pm);
+    if (items.length) tl.from(items, { y: 34, opacity: 0, rotationX: -14, transformPerspective: 1200, transformOrigin: "50% 0", duration: 0.8, ease: E, stagger: Math.min(0.08, 1 / items.length) }, 0.35);
+    tl.from($$(".pm-card__bar, .stage h3", pm), { scaleX: 0, transformOrigin: "0 50%", duration: 0.7, ease: E, stagger: 0.1 }, 0.5);
+    tl.from($$(".pm-li", pm), { x: -16, opacity: 0, duration: 0.45, ease: E, stagger: 0.03 }, 0.8);
+    tl.from($$(".pm-dot", pm), { scale: 0, duration: 0.55, ease: pop, stagger: 0.05 }, 0.55);
+    tl.from($$(".pm-pill", pm), { scaleX: 0, opacity: 0, duration: 0.5, ease: E, stagger: 0.05 }, 1.0);
 
-    // 大數字卡
-    const stats = $$(".pm-stat, .pm-ov__stat", el);
-    if (stats.length) tl.from(stats, { y: 40, opacity: 0, scale: 0.94, duration: 0.9, ease: E, stagger: 0.12 }, 0.45);
-
-    // 備註、引言、結語
-    const misc = $$(".pm-note, .pm-lead, .pm-banner, .pm-eq__box, .pm-eq__op, .pm-budget__eq", pm);
-    if (misc.length) tl.from(misc, { y: 18, opacity: 0, duration: 0.7, ease: E, stagger: 0.08 }, 0.8);
+    // 結語橫幅、輸出列
     const banner = pm.querySelector(".pm-banner span");
-    if (banner) tl.from(banner, { clipPath: "inset(0 100% 0 0)", duration: 1.2, ease: "power3.inOut" }, 1.1);
+    if (banner) tl.from(pm.querySelector(".pm-banner"), { y: 24, opacity: 0, duration: 0.7, ease: E }, 0.9).from(banner, { clipPath: "inset(0 100% 0 0)", duration: 1.2, ease: "power3.inOut" }, 1.1);
+    const out = pm.querySelector(".pm-out");
+    if (out) tl.from(out, { x: 40, opacity: 0, duration: 0.7, ease: E }, 1.2);
 
-    // 預算條：三段依序長出
-    const segs = $$(".pm-budget__seg", pm);
-    if (segs.length) tl.from(segs, { scaleX: 0, transformOrigin: "0 50%", duration: 0.7, ease: "power3.out", stagger: 0.25 }, 0.4);
+    // 關稅長條由下往上長出、差距圓彈出
+    $$(".tariff__stack", pm).forEach((s, k) => tl.from(s, { scaleY: 0, transformOrigin: "50% 100%", duration: 1, ease: "power3.out" }, 0.4 + k * 0.25));
+    tl.from($$(".tariff__seg span, .tariff__total", pm), { opacity: 0, y: 10, duration: 0.4, stagger: 0.06 }, 1.1);
+    const delta = pm.querySelector(".pm-delta");
+    if (delta) tl.from(delta, { scale: 0, rotation: -90, duration: 0.9, ease: "back.out(2)" }, 1.0);
 
-    // WBS：根節點 → 連接線 → 第一層 → 第二層
-    const wbs = pm.querySelector(".wbs");
-    if (wbs) {
-      tl.from(wbs.querySelector(".wbs__root"), { scale: 0.6, opacity: 0, duration: 0.8, ease: "back.out(1.7)" }, 0.3)
-        .from(wbs.querySelector(".wbs-line--v"), { scaleY: 0, transformOrigin: "50% 0", duration: 0.3 }, 0.7)
-        .from(wbs.querySelector(".wbs-line--h"), { scaleX: 0, duration: 0.5, ease: "power2.out" }, 0.9)
-        .from($$(".wbs-line--drop", wbs), { scaleY: 0, transformOrigin: "50% 0", duration: 0.25, stagger: 0.05 }, 1.2)
-        .from($$(".wbs__l1", wbs), { y: -16, opacity: 0, scale: 0.9, duration: 0.6, ease: "back.out(1.6)", stagger: 0.07 }, 1.3);
-      $$(".wbs__l2", wbs).forEach((ul, k) => tl.from(ul.children, { y: -10, opacity: 0, duration: 0.45, ease: E, stagger: 0.06 }, 1.6 + k * 0.08));
-    }
-
-    // 甘特圖：月份格線 → 各列長條依序長出 → 日期
+    // WBS 成本長條、甘特圖、成本比例條
+    tl.from($$(".wbsbar__bar", pm), { scaleX: 0, transformOrigin: "0 50%", duration: 0.9, ease: "power3.out", stagger: 0.08 }, 0.6);
     const g = pm.querySelector(".gantt");
     if (g) {
-      tl.from($$(".gantt__months span, .gantt__grid i", g), { opacity: 0, duration: 0.5, stagger: 0.03 }, 0.3)
-        .from($$(".gantt__name", g), { x: -20, opacity: 0, duration: 0.5, ease: E, stagger: 0.05 }, 0.4)
-        .from($$(".gantt__bar", g), { scaleX: 0, transformOrigin: "0 50%", duration: 0.7, ease: "power3.out", stagger: 0.08 }, 0.6)
-        .from($$(".gantt__date", g), { opacity: 0, x: -10, duration: 0.4, stagger: 0.08 }, 0.9)
-        .from($$(".gantt__legend span", g), { opacity: 0, y: 10, duration: 0.5, stagger: 0.1 }, 1.6);
-      tl.fromTo($$(".gantt__bar.is-crit", g), { boxShadow: "0 0 0 0 rgba(179,25,66,0.55)" }, { boxShadow: "0 0 0 8px rgba(179,25,66,0)", duration: 0.9, ease: "power2.out", stagger: 0.05 }, 1.9);
+      tl.from($$(".gantt__months span", g), { opacity: 0, y: -8, duration: 0.4, stagger: 0.04 }, 0.3)
+        .from($$(".gantt__bar", g), { scaleX: 0, transformOrigin: "0 50%", duration: 0.9, ease: "power3.out", stagger: 0.15 }, 0.6)
+        .from(g.querySelector(".gantt__join"), { scaleY: 0, transformOrigin: "50% 0", duration: 0.6, ease: E }, 1.4)
+        .from(g.querySelector(".gantt__join em"), { scale: 0, duration: 0.5, ease: pop }, 1.8);
+    }
+    tl.from($$(".costbar__seg", pm), { scaleX: 0, transformOrigin: "0 50%", duration: 0.7, ease: "power3.out", stagger: 0.3 }, 0.4);
+    tl.from($$(".costbar__line", pm), { scaleX: 0, transformOrigin: "0 50%", duration: 0.8, ease: "power3.out", stagger: 0.25 }, 1.2);
+
+    // 里程碑：軸線畫出 → 節點依序彈出
+    const tline = pm.querySelector(".tline");
+    if (tline) {
+      tl.from(tline.querySelector(".tline__axis"), { scaleX: 0, transformOrigin: "0 50%", duration: 1.2, ease: "power2.inOut" }, 0.3);
+      const pts = $$(".tline__pt", tline);
+      tl.from($$(".tline__dot", tline), { scale: 0, duration: 0.5, ease: pop, stagger: 0.09 }, 0.5)
+        .from($$(".tline__stem", tline), { scaleY: 0, duration: 0.4, stagger: 0.09 }, 0.6)
+        .from($$(".tline__lab", tline), { opacity: 0, y: (k) => (pts[k].classList.contains("is-up") ? 16 : -16), duration: 0.5, ease: E, stagger: 0.09 }, 0.7);
     }
 
-    // 風險矩陣：格子隨機亮起 → 風險編號彈出
+    // 整合基準：中心彈出 → 連線伸出 → 九個計畫環繞出現
+    const orbit = pm.querySelector(".orbit");
+    if (orbit) {
+      const lines = $$(".orbit__lines line", orbit);
+      tl.from(orbit.querySelector(".orbit__center"), { scale: 0.3, opacity: 0, duration: 0.9, ease: "back.out(1.7)" }, 0.3)
+        .from(lines, { opacity: 0, duration: 0.5, ease: "power2.out", stagger: 0.05 }, 0.7)
+        .from($$(".orbit__node", orbit), { scale: 0, opacity: 0, duration: 0.6, ease: pop, stagger: 0.07 }, 0.9)
+        .fromTo(orbit.querySelector(".orbit__ring"), { scale: 1, opacity: 0.7 }, { scale: 1.7, opacity: 0, duration: 1.4, ease: "power2.out", repeat: 1 }, 1.4);
+    }
+
+    // 風險矩陣：格子隨機亮起
     const mx = pm.querySelector(".mx");
-    if (mx) {
-      tl.from($$(".mx__cell", mx), { scale: 0.3, opacity: 0, duration: 0.45, ease: "back.out(1.6)", stagger: { amount: 0.7, from: "random" } }, 0.35)
-        .from($$(".mx__chip", mx), { y: -24, opacity: 0, scale: 0.6, duration: 0.6, ease: "back.out(2)", stagger: 0.07 }, 1.1);
+    if (mx) tl.from($$(".mx__cell", mx), { scale: 0.3, opacity: 0, duration: 0.45, ease: "back.out(1.6)", stagger: { amount: 0.7, from: "random" } }, 0.35);
+
+    // 付款鏈、Gate、關鍵日期、變更流程、打勾
+    const chain = pm.querySelector(".chain__line");
+    if (chain) tl.from(chain, { scaleX: 0, transformOrigin: "0 50%", duration: 1, ease: "power2.inOut" }, 0.9);
+    const gate = pm.querySelector(".gate__go");
+    if (gate) {
+      tl.from(gate, { scale: 0, duration: 0.9, ease: "back.out(2)" }, 1.0).fromTo(gate.querySelector(".gate__ring"), { scale: 1, opacity: 0.8 }, { scale: 1.6, opacity: 0, duration: 1.2, ease: "power2.out", repeat: 2 }, 1.6);
     }
+    tl.from($$(".dates__circle", pm), { scale: 0, duration: 0.8, ease: "back.out(2)", stagger: 0.25 }, 0.35);
+    tl.from($$(".dates__arrow i", pm), { scaleX: 0, transformOrigin: "0 50%", duration: 0.5, stagger: 0.25 }, 0.8);
+    tl.from($$(".checks__mark", pm), { scale: 0, rotation: -120, duration: 0.6, ease: pop, stagger: 0.1 }, 0.6);
+    tl.from($$(".pm-flow__arrow i, .stages__arrow", pm), { scaleX: 0, opacity: 0, transformOrigin: "0 50%", duration: 0.4, stagger: 0.1 }, 0.9);
 
-    // 溝通橋梁：中心彈出，四個方向由外往內聚合（連線由 motion.js 的 .draw 繪製）
-    const hub = pm.querySelector(".hub");
-    if (hub) {
-      tl.from(hub.querySelector(".hub__center"), { scale: 0.4, opacity: 0, duration: 0.9, ease: "back.out(1.8)" }, 0.3);
-      tl.fromTo(hub.querySelector(".hub__ring"), { scale: 0.9, opacity: 0.8 }, { scale: 1.8, opacity: 0, duration: 1.4, ease: "power2.out", repeat: 1 }, 0.8);
-    }
-
-    // 溝通節奏
-    const cad = $$(".cadence__item", pm);
-    if (cad.length) tl.from(cad, { y: 50, opacity: 0, rotationY: -30, transformPerspective: 1000, duration: 0.8, ease: E, stagger: 0.09 }, 0.35);
-
-    // 數字解碼（表格、條列、甘特日期）
+    // 數字解碼
     if (!mobile) {
-      const nodes = $$(".pm-td, .pm-li, .gantt__date, .wbs__l2 li, .cadence__txt", pm).flatMap(textNodes);
+      const nodes = $$(".pm-td, .pm-li, .wbsbar__name span, .wbsbar__v, .pkgs__item em, .tline__lab b, .risks__item em, .pm-kpi__v, .pm-tile__t", pm).flatMap(textNodes);
       scramble(tl, nodes, 0.45);
     }
   }

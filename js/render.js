@@ -8,7 +8,10 @@
   const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   // 沒有 owner 的單元（簡報大綱、整合審查與結語）不顯示負責人
   const owner = (s) => s.owner || (D.chapters[s.ch] && D.chapters[s.ch].owner) || "";
-  const topic = (s) => (s.type === "pm" && window.PM && PM[s.p] ? PM[s.p].title : s.title) || (D.chapters[s.ch] && D.chapters[s.ch].zh) || "";
+  const topic = (s) => {
+    const t = s.type === "pm" && window.PM && PM[s.p] ? PM[s.p].title : s.title;
+    return (Array.isArray(t) ? t.join("") : t) || (D.chapters[s.ch] && D.chapters[s.ch].zh) || "";
+  };
 
   /* ---------- 共用片段 ---------- */
   const bar = (w, cls = "") => `<span class="bar fx-grow ${cls}" style="width:${w}px"></span>`;
@@ -179,20 +182,33 @@
   };
 
   /* ---------- 頁面組裝 ---------- */
+  /* 流程開場（原簡報第 4、7、18、21、25 頁）：編號、流程名、時間、核心問題、承接輸入 → 交付輸出 */
   function chapterSlide(s, i) {
     const ch = D.chapters[s.ch];
     return `
       <div class="chapter__no" aria-hidden="true">${ch.no}</div>
       ${blobs(i, true)}
       <div class="chapter__text">
-        <p class="t-label chapter__label fx">CHAPTER ${ch.no}${s.tag ? `<span class="pm-tag pm-tag--${s.tag === "必備" ? "must" : "plus"} chapter__tag">${esc(s.tag)}</span>` : ""}</p>
+        <p class="t-label chapter__label fx">PROCESS ${ch.no}${s.time ? `<span class="pm-tag chapter__time">${esc(s.time)}</span>` : ""}</p>
         <h1 class="t-display split">${esc(ch.en)}</h1>
         <h2 class="t-h2 split">${esc(ch.zh)}</h2>
-        <p class="t-lead chapter__lead fx">${esc(s.lead || "")}</p>
+        ${s.q ? `<p class="t-lead chapter__lead fx">${esc(s.q)}</p>` : ""}
       </div>
-      ${pgNav(s, i)}
-      ${glass(s, i, true)}`;
+      ${s.input ? `
+      <div class="chio">
+        <section class="chio__box fx"><p class="t-label">承接輸入</p><p class="chio__txt">${esc(s.input)}</p></section>
+        <span class="chio__arrow" aria-hidden="true"><i></i></span>
+        <section class="chio__box chio__box--out fx"><p class="t-label">交付輸出</p><p class="chio__txt">${esc(s.output)}</p></section>
+        ${s.foot ? `<p class="chio__foot fx">${outLine(s.foot)}</p>` : ""}
+      </div>` : ""}
+      ${pgNav(s, i)}`;
   }
+
+  // 「輸出 → …」：箭頭前為標籤、後為內容
+  const outLine = (t) => {
+    const k = t.indexOf("→");
+    return k < 0 ? esc(t) : `<span>${esc(t.slice(0, k).trim())}</span><i aria-hidden="true">→</i><b>${esc(t.slice(k + 1).trim())}</b>`;
+  };
 
   function endSlide(s, i) {
     return `
@@ -202,10 +218,8 @@
         <p class="t-label head__label fx">FIN.<span class="head__sep"></span>P.${pad(i + 1)}</p>
         <h1 class="t-display split">${esc(s.en)}</h1>
         <h2 class="t-h2 split">${esc(s.title)}</h2>
-        <p class="t-lead end__lead fx">Q &amp; A</p>
       </div>
-      ${pgNav(s, i)}
-      ${glass(s, i, false)}`;
+      ${pgNav(s, i)}`;
   }
 
   function contentSlide(s, i) {
@@ -220,31 +234,25 @@
       <p class="source fx">資料來源：待補（示意畫面）</p>`;
   }
 
-  /* 整合版內容頁：焦點領域＋標題＋負責人標籤＋實際內容（版面見 js/pm.js、css/pm.css） */
+  /* 內容頁：五大流程列＋標題＋實際內容（版面見 js/pm.js、css/pm.css）；不顯示負責人 */
+  const pageOf = (p) => D.slides.findIndex((x) => x.type !== "cover" && x.p === p);
   function pmSlide(s, i) {
     const ch = D.chapters[s.ch];
-    const name = owner(s);
     const d = (window.PM || {})[s.p] || {};
     const dark = d.kind === "overview";
-    const intro = !!ch.intro; // 簡報大綱：不顯示負責人
-    const chip = intro || !name
-      ? ""
-      : `
-      <aside class="owner-chip fx" aria-label="本頁負責人：${esc(name)}">
-        <span class="t-label">IN CHARGE<span class="owner-chip__zh">負責人</span></span>
-        <b>${esc(name)}</b>
-        <span class="t-label owner-chip__pg">PAGE <b class="num">${pad(i + 1)}</b> / ${TOTAL}</span>
-      </aside>`;
     const pages = D.slides.map((x, p) => (x.ch === s.ch && p > 0 ? p : -1)).filter((p) => p >= 0);
-    const info = intro
-      ? { step: pages.indexOf(i) + 1, total: pages.length, jump: (k) => D.slides.findIndex((x) => x.ch === k) }
-      : null;
+    const ctx = {
+      intro: !!ch.intro,
+      step: pages.indexOf(i) + 1,
+      total: pages.length,
+      jump: (k) => D.slides.findIndex((x) => x.ch === k), // 第 k 章的第一頁
+      page: pageOf, // 原簡報頁碼 → 網頁頁碼
+    };
     return `
       ${dark ? blobs(i, true) : ghost(ch.en)}
-      ${dark && !intro ? "" : PMPage.head(d, info)}
+      ${PMPage.head(d, ctx)}
       ${pgNav(s, i)}
-      ${chip}
-      ${PMPage.body(d, info)}
+      ${PMPage.body(d, ctx)}
       ${dark ? "" : PMPage.loader()}`;
   }
 
@@ -259,6 +267,8 @@
       el.className = `slide slide--${s.type}${s.type === "pm" && (window.PM || {})[s.p]?.kind === "overview" ? " slide--pm-dark" : ""}${D.chapters[s.ch] && D.chapters[s.ch].intro ? " slide--intro" : ""}`;
       el.dataset.index = i;
       el.dataset.chapter = s.ch;
+      const fa = s.type === "pm" ? (window.PM || {})[s.p]?.fa : D.chapters[s.ch]?.fa;
+      if (fa != null) el.dataset.fa = fa; // 五大流程配色（css/pm.css）
       el.setAttribute("aria-label", `第 ${i + 1} 頁，共 ${TOTAL} 頁：${topic(s)}`);
       el.innerHTML =
         s.type === "chapter" ? chapterSlide(s, i)
