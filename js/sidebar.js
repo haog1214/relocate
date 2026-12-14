@@ -100,8 +100,10 @@
       .map((p) => `<i class="${p === index ? "is-here" : p < index ? "is-seen" : ""}"></i>`)
       .join("");
 
-    // 目前頁籤的底色跟右側頁面一致：章節開場頁（深藍）用深色，其他內容頁用白色
-    const tone = D.slides[index].type === "chapter" ? "dark" : "light";
+    // 目前頁籤的底色跟右側頁面一致：深藍頁（章節開場、專案概要）用深色，其他內容頁用白色
+    const sl = D.slides[index];
+    const dark = sl.type === "chapter" || (sl.type === "pm" && (window.PM || {})[sl.p]?.kind === "overview");
+    const tone = dark ? "dark" : "light";
     const setCurrent = () => {
       items.forEach((it, k) => {
         it.classList.toggle("is-current", k === ch);

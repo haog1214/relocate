@@ -307,6 +307,7 @@
   transition: color 0.35s ease;
 }
 .tab__btn:hover { color: var(--c-navy); }
+.tab__btn:focus, .tab__btn:focus-visible { outline: none; } /* 頁籤不顯示紅色焦點框 */
 .tab__ring {
   flex: none;
   width: 16px;
