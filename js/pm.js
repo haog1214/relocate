@@ -52,7 +52,7 @@
       let k = "pm-td";
       if (has(o.bold, c)) k += " is-b";
       if (has(o.center, c)) k += " is-c";
-      if (o.strong === c) k += " is-strong";
+      if (o.strong === c) k += ` is-strong${o.strongTone ? " is-" + o.strongTone : ""}`;
       return `<div class="${k}" role="cell">${esc(v)}</div>`;
     };
     return `
@@ -151,10 +151,10 @@
         ${b.items
           .map(
             (s, k) => `
-        <div class="pm-tile t-${s.tone} pmx${s.icon ? " has-icon" : ""}">
+        <div class="pm-tile t-${s.tone} pmx${s.icon ? " has-icon" : ""}${s.soft ? " is-soft" : ""}">
           ${b.num ? `<i class="pm-dot num">${k + 1}</i>` : s.icon ? `<i class="pm-dot pm-dot--icon">${esc(s.icon)}</i>` : ""}
           <div class="pm-tile__txt">
-            <b class="pm-tile__h">${esc(s.h)}</b>
+            <b class="pm-tile__h">${s.no ? `<span class="pm-tile__no num">${esc(s.no)}</span>` : ""}${esc(s.h)}</b>
             ${s.t ? `<span class="pm-tile__t">${esc(s.t)}</span>` : ""}
             ${s.s ? `<span class="pm-tile__s">${esc(s.s)}</span>` : ""}
             ${s.pill ? `<span class="pm-pill">${esc(s.pill)}</span>` : ""}
@@ -388,6 +388,69 @@
         )
         .join("")}</ol>`;
 
+  /* 說明小字（灰） */
+  B.caption = (b) => `<p class="pm-caption pmx">${esc(b.text)}</p>`;
+
+  /* 權力×利益分類列：分類｜對象｜重點 */
+  B.qrows = (b) => `
+      <div class="qrows">${b.items
+        .map(
+          ([h, who, what, tone]) => `
+        <div class="qrows__row t-${tone} pmx">
+          <b class="qrows__h">${esc(h)}</b>
+          <span class="qrows__who">${esc(who)}</span>
+          <span class="qrows__what">${esc(what)}</span>
+        </div>`
+        )
+        .join("")}</div>`;
+
+  /* S 曲線：累計預算折線＋BAC 水平線 */
+  B.scurve = (b) => {
+    const n = b.labels.length;
+    const X = (k) => (k / (n - 1)) * 100;
+    const Y = (v) => 100 - (v / b.max) * 100;
+    return `
+      <div class="scurve">
+        <div class="scurve__plot">
+          <div class="scurve__ticks" aria-hidden="true">${b.ticks.map((t) => `<span class="num" style="bottom:${((t / b.max) * 100).toFixed(2)}%">${t.toLocaleString("en-US")}</span>`).join("")}</div>
+          <div class="scurve__area">
+            ${b.ticks.map((t) => `<i class="scurve__grid" style="bottom:${((t / b.max) * 100).toFixed(2)}%"></i>`).join("")}
+            <svg class="scurve__svg" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="${esc(b.series.map((x) => x.name).join("、"))}">
+              ${b.series
+                .map((x) => `<polyline class="scurve__line s-${x.tone}" vector-effect="non-scaling-stroke" points="${x.values.map((v, k) => `${X(k).toFixed(2)},${Y(v).toFixed(2)}`).join(" ")}"/>`)
+                .join("")}
+            </svg>
+            ${b.series[0].values.map((v, k) => `<i class="scurve__dot bg-${b.series[0].tone}" style="left:${X(k).toFixed(2)}%;bottom:${(100 - Y(v)).toFixed(2)}%"></i>`).join("")}
+          </div>
+          <div class="scurve__labels">${b.labels.map((l, k) => `<span style="left:${X(k).toFixed(2)}%">${esc(l)}</span>`).join("")}</div>
+        </div>
+        <ul class="scurve__legend">${b.series.map((x) => `<li><i class="bg-${x.tone}"></i>${esc(x.name)}</li>`).join("")}</ul>
+      </div>`;
+  };
+
+  /* 風險因應卡：編號＋風險名＋負責｜措施 */
+  B.rcards = (b) => `
+      <div class="rcards">${b.items
+        .map(
+          ([code, name, act]) => `
+        <div class="rcards__card pmx">
+          <b class="rcards__h"><span class="pm-code bg-r">${esc(code)}</span>${esc(name)}</b>
+          <span class="rcards__t">${esc(act)}</span>
+        </div>`
+        )
+        .join("")}</div>`;
+
+  /* 編號清單卡：標題＋01～04 */
+  B.numlist = (b) => `
+      <section class="numlist t-${b.tone} pmx">
+        <h3>${esc(b.h)}</h3>
+        <ol>${b.items.map((t, k) => `<li class="pm-li"><b class="num">${pad2(k + 1)}</b><span>${esc(t)}</span></li>`).join("")}</ol>
+      </section>`;
+
+  /* 預警門檻列 */
+  B.alerts = (b) => `
+      <div class="alerts pmx">${b.items.map((t, k) => `${k ? '<i aria-hidden="true">｜</i>' : ""}<b>${esc(t)}</b>`).join("")}</div>`;
+
   function block(b) {
     if (Array.isArray(b)) return `<div class="pm-stack">${b.map(block).join("")}</div>`;
     return B[b.t] ? B[b.t](b) : "";
@@ -426,13 +489,13 @@
     CTX = ctx || {};
     if (d.kind === "overview") return overview(d);
     // 撐滿剩餘高度的列：最後一個不是「只有備註／標題／橫幅」的列
-    const light = (r) => r.items.every((it) => !Array.isArray(it) && ["note", "h", "banner", "pair", "chain", "gate"].includes(it.t));
+    const light = (r) => r.items.every((it) => !Array.isArray(it) && ["note", "h", "banner", "pair", "chain", "gate", "caption", "alerts"].includes(it.t));
     let grow = d.body.length - 1;
     while (grow > 0 && light(d.body[grow])) grow--;
     const html = `
       <div class="pm">
         ${d.body.map((r, k) => `<div class="pm-row${k === grow ? " is-grow" : ""}" style="--cols:${r.cols}">${r.items.map((it) => `<div class="pm-col">${block(it)}</div>`).join("")}</div>`).join("")}
-        ${d.out ? `<p class="pm-out">${outLine(d.out)}</p>` : ""}
+        ${d.out || d.src ? `<div class="pm-foot">${d.src ? `<p class="pm-src">${esc(d.src)}</p>` : "<span></span>"}${d.out ? `<p class="pm-out">${outLine(d.out)}</p>` : ""}</div>` : ""}
       </div>`;
     CTX = {};
     return html;
@@ -524,6 +587,16 @@
     if (banner) tl.from(pm.querySelector(".pm-banner"), { y: 24, opacity: 0, duration: 0.7, ease: E }, 0.9).from(banner, { x: -30, opacity: 0, duration: 0.9, ease: E }, 1.1);
     const out = pm.querySelector(".pm-out");
     if (out) tl.from(out, { x: 40, opacity: 0, duration: 0.7, ease: E }, 1.2);
+    const src = pm.querySelector(".pm-src");
+    if (src) tl.from(src, { opacity: 0, duration: 0.7 }, 1.2);
+
+    // S 曲線：折線由左往右畫出，節點依序彈出
+    const sc = pm.querySelector(".scurve");
+    if (sc) {
+      tl.fromTo(sc.querySelector(".scurve__svg"), { clipPath: "inset(-5% 100% -5% 0)" }, { clipPath: "inset(-5% 0% -5% 0)", duration: 1.6, ease: "power2.inOut" }, 0.4)
+        .from($$(".scurve__dot", sc), { scale: 0, duration: 0.4, ease: pop, stagger: 0.15 }, 0.5)
+        .from($$(".scurve__legend li", sc), { y: 10, opacity: 0, duration: 0.5, ease: E, stagger: 0.1 }, 1.4);
+    }
 
     // 關稅長條由下往上長出、差距圓彈出
     $$(".tariff__stack", pm).forEach((s, k) => tl.from(s, { scaleY: 0, transformOrigin: "50% 100%", duration: 1, ease: "power3.out" }, 0.4 + k * 0.25));
