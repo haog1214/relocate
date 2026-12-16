@@ -164,20 +164,48 @@
           .join("")}
       </div>`;
 
-  /* 九個計畫環繞整合基準 */
+  /* 九個計畫環繞整合基準：中央光暈＋外圈大小不一的圓 */
+  // 每個節點：[角度, 半徑倍率, 直徑 px, 樣式 fill 實心／line 虛線淡底]（依序對應 nodes）
+  const ORBIT_LAYOUT = [
+    [-90, 1.0, 150, "fill"], [-48, 1.03, 128, "fill"], [-6, 1.0, 146, "fill"],
+    [36, 0.97, 116, "fill"], [78, 1.0, 104, "line"], [118, 1.0, 138, "line"],
+    [160, 1.0, 120, "fill"], [200, 1.03, 110, "line"], [240, 1.0, 104, "line"],
+  ];
+  // 裝飾小點：[角度, 半徑倍率, 直徑, 色調, 樣式]
+  const ORBIT_DOTS = [
+    [-68, 1.0, 22, "t", "fill"], [-27, 1.0, 34, "o", "line"], [14, 1.0, 18, "r", "fill"],
+    [57, 1.0, 30, "g", "line"], [98, 1.0, 16, "n", "fill"], [139, 1.0, 34, "y", "line"],
+    [180, 1.0, 20, "r", "fill"], [220, 1.0, 26, "t", "line"], [262, 1.0, 18, "o", "fill"],
+  ];
   B.orbit = (b) => {
-    const n = b.nodes.length;
-    const pos = b.nodes.map((_, k) => {
-      const a = -Math.PI / 2 + (k * 2 * Math.PI) / n;
-      return [50 + 40 * Math.cos(a), 50 + 41 * Math.sin(a)];
-    });
+    const W = 1400, H = 700, cx = W / 2, cy = H / 2, rx = 520, ry = 272;
+    const at = (deg, f) => {
+      const t = (deg * Math.PI) / 180;
+      return [cx + rx * f * Math.cos(t), cy + ry * f * Math.sin(t)];
+    };
+    const pc = (x, y) => `left:${((x / W) * 100).toFixed(2)}%;top:${((y / H) * 100).toFixed(2)}%`;
     return `
       <div class="orbit">
-        <svg class="orbit__lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-          ${pos.map(([x, y]) => `<line x1="50" y1="50" x2="${x.toFixed(2)}" y2="${y.toFixed(2)}" vector-effect="non-scaling-stroke"/>`).join("")}
+        <svg class="orbit__rings" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
+          <ellipse class="orbit__r orbit__r--outer" cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"/>
+          <ellipse class="orbit__r orbit__r--far" cx="${cx}" cy="${cy}" rx="${rx + 70}" ry="${ry + 52}"/>
+          <ellipse class="orbit__r orbit__r--mid" cx="${cx}" cy="${cy}" rx="${rx - 120}" ry="${ry - 82}"/>
+          <ellipse class="orbit__r orbit__r--tilt" cx="${cx}" cy="${cy}" rx="330" ry="112" transform="rotate(-9 ${cx} ${cy})"/>
+          <ellipse class="orbit__r orbit__r--tilt2" cx="${cx}" cy="${cy}" rx="300" ry="96" transform="rotate(8 ${cx} ${cy})"/>
         </svg>
-        <div class="orbit__center"><i class="orbit__ring" aria-hidden="true"></i><b>${esc(b.center)}</b><span class="num">${esc(b.core)}</span></div>
-        ${b.nodes.map(([t, tone], k) => `<div class="orbit__node t-${tone}" style="left:${pos[k][0].toFixed(2)}%;top:${pos[k][1].toFixed(2)}%"><span>${esc(t)}</span></div>`).join("")}
+        <div class="orbit__glow" aria-hidden="true"></div>
+        <div class="orbit__center"><b>${esc(b.center)}</b><span class="num">${esc(b.core)}</span></div>
+        ${ORBIT_DOTS.map(([d, f, z, tone, st]) => {
+          const [x, y] = at(d, f);
+          return `<i class="orbit__dot is-${st} t-${tone}" style="${pc(x, y)};--d:${z}px" aria-hidden="true"></i>`;
+        }).join("")}
+        ${b.nodes
+          .map(([t, tone], k) => {
+            const [d, f, z, st] = ORBIT_LAYOUT[k % ORBIT_LAYOUT.length];
+            const [x, y] = at(d, f);
+            return `<div class="orbit__node is-${st} t-${tone}${t.length >= 4 ? " is-long" : ""}" style="${pc(x, y)};--d:${z}px"><span>${esc(t)}</span></div>`;
+          })
+          .join("")}
       </div>`;
   };
 
@@ -626,14 +654,14 @@
         .from($$(".tline__lab", tline), { opacity: 0, y: (k) => (pts[k].classList.contains("is-up") ? 16 : -16), duration: 0.5, ease: E, stagger: 0.09 }, 0.7);
     }
 
-    // 整合基準：中心彈出 → 連線伸出 → 九個計畫環繞出現
+    // 整合基準：光暈擴散 → 軌道浮現 → 外圈圓依序彈出
     const orbit = pm.querySelector(".orbit");
     if (orbit) {
-      const lines = $$(".orbit__lines line", orbit);
-      tl.from(orbit.querySelector(".orbit__center"), { scale: 0.3, opacity: 0, duration: 0.9, ease: "back.out(1.7)" }, 0.3)
-        .from(lines, { opacity: 0, duration: 0.5, ease: "power2.out", stagger: 0.05 }, 0.7)
-        .from($$(".orbit__node", orbit), { scale: 0, opacity: 0, duration: 0.6, ease: pop, stagger: 0.07 }, 0.9)
-        .fromTo(orbit.querySelector(".orbit__ring"), { scale: 1, opacity: 0.7 }, { scale: 1.7, opacity: 0, duration: 1.4, ease: "power2.out", repeat: 1 }, 1.4);
+      tl.from(orbit.querySelector(".orbit__glow"), { scale: 0.4, opacity: 0, duration: 1.2, ease: "power3.out" }, 0.2)
+        .from(orbit.querySelector(".orbit__center"), { scale: 0.85, opacity: 0, duration: 0.9, ease: E }, 0.45)
+        .from($$(".orbit__r", orbit), { scale: 0.7, opacity: 0, transformOrigin: "50% 50%", duration: 1.0, ease: "power3.out", stagger: 0.08 }, 0.5)
+        .from($$(".orbit__node", orbit), { scale: 0, opacity: 0, duration: 0.7, ease: pop, stagger: 0.07 }, 0.85)
+        .from($$(".orbit__dot", orbit), { scale: 0, opacity: 0, duration: 0.5, ease: pop, stagger: 0.05 }, 1.2);
     }
 
     // 風險矩陣：格子隨機亮起

@@ -247,13 +247,31 @@
 
 /* ---------- 整合基準環 ---------- */
 .orbit { position: relative; height: 100%; min-height: 560px; }
-.orbit__lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.orbit__lines line { stroke: var(--c-navy); stroke-width: 1.5; opacity: 0.35; stroke-dasharray: 5 7; }
-.orbit__center { position: absolute; left: 50%; top: 50%; display: grid; place-items: center; align-content: center; gap: 10px; width: 290px; height: 290px; margin: -145px 0 0 -145px; border-radius: 50%; background: var(--g-chapter); color: var(--c-white); box-shadow: 0 40px 80px -30px rgba(6, 31, 62, 0.7); }
-.orbit__center b { font-size: 40px; letter-spacing: 0.1em; }
-.orbit__center span { font-size: 17px; color: var(--c-on-dark-sub); letter-spacing: 0.04em; }
-.orbit__ring { position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--c-navy); opacity: 0; }
-.orbit__node { position: absolute; display: grid; place-items: center; width: 210px; height: 64px; margin: -32px 0 0 -105px; border-radius: 16px; background: var(--c-white); border: 1px solid var(--c-line); border-left: 8px solid var(--tone); box-shadow: 0 20px 40px -28px rgba(6, 31, 62, 0.6); color: var(--tone); font-size: 22px; font-weight: 700; letter-spacing: 0.08em; }
+.orbit__rings { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.orbit__r { fill: none; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.orbit__r--outer { stroke: rgba(10, 49, 97, 0.22); stroke-dasharray: 3 7; }
+.orbit__r--far { stroke: rgba(10, 49, 97, 0.08); }
+.orbit__r--mid { stroke: rgba(200, 68, 63, 0.18); }
+.orbit__r--tilt { stroke: rgba(61, 91, 168, 0.35); }
+.orbit__r--tilt2 { stroke: rgba(18, 128, 124, 0.35); stroke-dasharray: 6 8; }
+.orbit__glow { position: absolute; left: 50%; top: 50%; width: 640px; height: 420px; margin: -210px 0 0 -320px; border-radius: 50%; pointer-events: none;
+  background:
+    radial-gradient(closest-side at 50% 50%, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0) 55%),
+    radial-gradient(closest-side at 32% 52%, rgba(61, 91, 168, 0.62), rgba(61, 91, 168, 0) 100%),
+    radial-gradient(closest-side at 68% 44%, rgba(18, 128, 124, 0.5), rgba(18, 128, 124, 0) 100%),
+    radial-gradient(closest-side at 50% 70%, rgba(124, 140, 230, 0.35), rgba(124, 140, 230, 0) 100%); }
+.orbit__center { position: absolute; left: 50%; top: 50%; display: grid; place-items: center; gap: 12px; width: 420px; margin: 0 0 0 -210px; transform: translateY(-50%); text-align: center; color: var(--c-navy); }
+.orbit__center b { font-size: 56px; font-weight: 800; letter-spacing: 0.14em; line-height: 1; text-shadow: 0 2px 18px rgba(255, 255, 255, 0.9); }
+.orbit__center span { font-size: 18px; font-weight: 600; color: var(--c-navy); opacity: 0.75; letter-spacing: 0.05em; }
+.orbit__node, .orbit__dot { position: absolute; width: var(--d); height: var(--d); margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2); border-radius: 50%; }
+.orbit__node { display: grid; place-items: center; font-size: calc(var(--d) * 0.16 + 2px); font-weight: 800; letter-spacing: 0.06em; text-align: center; }
+.orbit__node span { padding: 0 8px; line-height: 1.2; }
+.orbit__node.is-long { font-size: calc(var(--d) * 0.13); letter-spacing: 0.02em; }
+.orbit__node span { white-space: nowrap; }
+.orbit__node.is-fill { color: var(--c-white); background: radial-gradient(circle at 32% 28%, color-mix(in srgb, var(--tone) 70%, #fff), var(--tone) 70%); box-shadow: 0 22px 44px -18px color-mix(in srgb, var(--tone) 75%, transparent); }
+.orbit__node.is-line { color: var(--tone); background: color-mix(in srgb, var(--tone) 9%, #fff); border: 2px dashed color-mix(in srgb, var(--tone) 55%, #fff); box-shadow: 0 16px 34px -24px rgba(6, 31, 62, 0.5); }
+.orbit__dot.is-fill { background: color-mix(in srgb, var(--tone) 75%, #fff); }
+.orbit__dot.is-line { border: 1.5px dashed color-mix(in srgb, var(--tone) 60%, #fff); background: color-mix(in srgb, var(--tone) 6%, #fff); }
 
 /* ---------- WBS 成本長條 ---------- */
 .wbsbar { display: flex; flex-direction: column; justify-content: space-between; height: 100%; }
@@ -552,12 +570,14 @@
 .is-mobile .pm-tile:has(> .pm-dot), .is-mobile .pm-tile.has-icon { gap: 10px; }
 .is-mobile .pm-tile.has-icon .pm-dot { width: 34px; height: 34px; font-size: 16px; }
 
-.is-mobile .orbit { min-height: 0; height: auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.is-mobile .orbit__lines, .is-mobile .orbit__ring { display: none; }
-.is-mobile .orbit__center { position: relative; left: auto; top: auto; grid-column: 1 / -1; width: auto; height: 90px; margin: 0; border-radius: 16px; }
-.is-mobile .orbit__center b { font-size: 22px; }
+.is-mobile .orbit { min-height: 0; height: auto; display: grid; grid-template-columns: repeat(3, 1fr); justify-items: center; gap: 12px 8px; padding-bottom: 6px; }
+.is-mobile .orbit__rings, .is-mobile .orbit__dot { display: none; }
+.is-mobile .orbit__glow { position: absolute; left: 50%; top: 0; width: 100%; height: 130px; margin: 0 0 0 -50%; }
+.is-mobile .orbit__center { position: relative; left: auto; top: auto; grid-column: 1 / -1; width: auto; height: 130px; margin: 0; transform: none; align-content: center; gap: 8px; }
+.is-mobile .orbit__center b { font-size: 28px; }
 .is-mobile .orbit__center span { font-size: 12px; }
-.is-mobile .orbit__node { position: relative; left: auto !important; top: auto !important; width: auto; height: 44px; margin: 0; border-left-width: 5px; border-radius: 10px; font-size: 13px; }
+.is-mobile .orbit__node { position: relative; left: auto !important; top: auto !important; --d: 84px !important; margin: 0; font-size: 13px; }
+.is-mobile .orbit__node.is-long { font-size: 12px; }
 
 .is-mobile .wbsbar { gap: 10px; }
 .is-mobile .wbsbar__label { font-size: 12px; }
