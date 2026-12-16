@@ -272,6 +272,18 @@
 .orbit__node.is-line { color: var(--tone); background: color-mix(in srgb, var(--tone) 9%, #fff); border: 2px dashed color-mix(in srgb, var(--tone) 55%, #fff); box-shadow: 0 16px 34px -24px rgba(6, 31, 62, 0.5); }
 .orbit__dot.is-fill { background: color-mix(in srgb, var(--tone) 75%, #fff); }
 .orbit__dot.is-line { border: 1.5px dashed color-mix(in srgb, var(--tone) 60%, #fff); background: color-mix(in srgb, var(--tone) 6%, #fff); }
+/* 外圈圓隨機漂浮：只動 translate（合成層），僅目前頁面播放 */
+@keyframes orbit-float {
+  0%, 100% { translate: 0 0; }
+  25% { translate: var(--fx1) var(--fy1); }
+  50% { translate: var(--fx2) var(--fy2); }
+  75% { translate: var(--fx3) var(--fy3); }
+}
+@keyframes orbit-breathe { 0%, 100% { scale: 1; } 50% { scale: 1.06; } }
+.orbit__node, .orbit__dot { will-change: translate; animation: orbit-float var(--fdur, 9s) ease-in-out var(--fdel, 0s) infinite; animation-play-state: paused; }
+.orbit__glow { animation: orbit-breathe 8s ease-in-out infinite; animation-play-state: paused; }
+.slide.is-active .orbit__node, .slide.is-active .orbit__dot, .slide.is-active .orbit__glow { animation-play-state: running; }
+@media (prefers-reduced-motion: reduce) { .orbit__node, .orbit__dot, .orbit__glow { animation: none; } }
 
 /* ---------- WBS 成本長條 ---------- */
 .wbsbar { display: flex; flex-direction: column; justify-content: space-between; height: 100%; }
@@ -776,3 +788,12 @@
 .is-mobile .alerts { flex-direction: column; gap: 2px; padding: 10px 12px; }
 .is-mobile .alerts b { font-size: 13px; }
 .is-mobile .alerts i { display: none; }
+
+/* 手機：漂浮幅度減半，避免圓彼此碰到 */
+@keyframes orbit-float-sm {
+  0%, 100% { translate: 0 0; }
+  25% { translate: calc(var(--fx1) * 0.45) calc(var(--fy1) * 0.45); }
+  50% { translate: calc(var(--fx2) * 0.45) calc(var(--fy2) * 0.45); }
+  75% { translate: calc(var(--fx3) * 0.45) calc(var(--fy3) * 0.45); }
+}
+.is-mobile .orbit__node { animation-name: orbit-float-sm; }

@@ -184,6 +184,16 @@
       return [cx + rx * f * Math.cos(t), cy + ry * f * Math.sin(t)];
     };
     const pc = (x, y) => `left:${((x / W) * 100).toFixed(2)}%;top:${((y / H) * 100).toFixed(2)}%`;
+    // 隨機漂浮：每顆圓有自己的路徑、週期與起始相位（只動 translate，不影響版面）
+    const rnd = (lo, hi) => lo + Math.random() * (hi - lo);
+    const drift = (amp) => {
+      const pts = [1, 2, 3].map(() => {
+        const t = Math.random() * Math.PI * 2, r = rnd(amp * 0.45, amp);
+        return [(r * Math.cos(t)).toFixed(1), (r * Math.sin(t)).toFixed(1)];
+      });
+      const dur = rnd(7, 12);
+      return pts.map(([x, y], k) => `--fx${k + 1}:${x}px;--fy${k + 1}:${y}px`).join(";") + `;--fdur:${dur.toFixed(1)}s;--fdel:-${rnd(0, dur).toFixed(1)}s`;
+    };
     return `
       <div class="orbit">
         <svg class="orbit__rings" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
@@ -197,13 +207,13 @@
         <div class="orbit__center"><b>${esc(b.center)}</b><span class="num">${esc(b.core)}</span></div>
         ${ORBIT_DOTS.map(([d, f, z, tone, st]) => {
           const [x, y] = at(d, f);
-          return `<i class="orbit__dot is-${st} t-${tone}" style="${pc(x, y)};--d:${z}px" aria-hidden="true"></i>`;
+          return `<i class="orbit__dot is-${st} t-${tone}" style="${pc(x, y)};--d:${z}px;${drift(16)}" aria-hidden="true"></i>`;
         }).join("")}
         ${b.nodes
           .map(([t, tone], k) => {
             const [d, f, z, st] = ORBIT_LAYOUT[k % ORBIT_LAYOUT.length];
             const [x, y] = at(d, f);
-            return `<div class="orbit__node is-${st} t-${tone}${t.length >= 4 ? " is-long" : ""}" style="${pc(x, y)};--d:${z}px"><span>${esc(t)}</span></div>`;
+            return `<div class="orbit__node is-${st} t-${tone}${t.length >= 4 ? " is-long" : ""}" style="${pc(x, y)};--d:${z}px;${drift(14)}"><span>${esc(t)}</span></div>`;
           })
           .join("")}
       </div>`;
