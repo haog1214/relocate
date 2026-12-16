@@ -1,0 +1,338 @@
+/* =========================================================
+   dataviz.css — 內容頁數據視覺統一層（2026-12-17）
+   參考：柔和白卡＋大範圍淡陰影、藍青漸層、環形圖、漸層長條、編號圓
+   - 每個色調（n 深藍、t 青綠、o 橘、r 紅、g 綠、y 金）都有一組「亮 → 深」漸層 --grad
+   - 色條（左邊框、上緣色帶）一律拿掉，改用漸層圓點、角落光暈與色字標示
+   - 所有規則以 .pm 開頭，蓋過 pm.css 的同名規則（含 .is-mobile）
+   ========================================================= */
+:root {
+  --g-n: linear-gradient(135deg, #4C7BEA 0%, #0A3161 100%);
+  --g-t: linear-gradient(135deg, #3CCBBE 0%, #12807C 100%);
+  --g-o: linear-gradient(135deg, #F6B26B 0%, #E07A34 100%);
+  --g-r: linear-gradient(135deg, #F08A7E 0%, #C8443F 100%);
+  --g-g: linear-gradient(135deg, #8FD19C 0%, #4C8A5C 100%);
+  --g-y: linear-gradient(135deg, #F0D17A 0%, #C4952F 100%);
+  --g-brand: linear-gradient(120deg, #0A3161 0%, #2D5BD8 62%, #3CCBBE 100%);
+  --dv-line: rgba(10, 49, 97, 0.07);
+  --dv-shadow: 0 30px 60px -36px rgba(16, 46, 110, 0.34), 0 4px 14px -8px rgba(16, 46, 110, 0.1);
+  --dv-shadow-sm: 0 18px 36px -24px rgba(16, 46, 110, 0.36);
+  --dv-track: #EDF1F7;
+}
+.t-n, .pm-note--n, .pm-card--n { --grad: var(--g-n); }
+.t-t, .pm-note--t, .pm-card--t { --grad: var(--g-t); }
+.t-o, .pm-note--o { --grad: var(--g-o); }
+.t-r, .pm-note--r { --grad: var(--g-r); }
+.t-g, .pm-note--g { --grad: var(--g-g); }
+.t-y { --grad: var(--g-y); }
+.bg-n { background: var(--g-n) !important; }
+.bg-t { background: var(--g-t) !important; }
+.bg-o { background: var(--g-o) !important; }
+.bg-r { background: var(--g-r) !important; }
+.bg-g { background: var(--g-g) !important; }
+.bg-y { background: var(--g-y) !important; }
+
+/* ---------- 內容區氛圍：右上藍、左下青的淡光暈 ---------- */
+.pm:not(.pm--overview)::before {
+  content: ""; position: absolute; inset: -120px -160px -80px -120px; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(520px 360px at 92% 8%, rgba(76, 123, 234, 0.09), transparent 70%),
+    radial-gradient(520px 380px at 4% 96%, rgba(60, 203, 190, 0.09), transparent 70%);
+}
+
+/* ---------- 共用：白卡 ---------- */
+.pm .pm-tile, .pm .pm-kpi, .pm .pm-card, .pm .stage, .pm .qrows__row, .pm .rcards__card, .pm .numlist,
+.pm .pkgs__item, .pm .risks__item, .pm .pm-table, .pm .gantt, .pm .wbsbar__name, .pm .lanes__name,
+.pm .pm-step span, .pm .checks__row span, .pm .proc__item span, .pm .dates__box, .pm .pm-flow.is-loop .pm-flow__item {
+  background: #fff; border: 1px solid var(--dv-line); box-shadow: var(--dv-shadow);
+}
+.pm .pm-tile, .pm .pm-kpi, .pm .pm-card, .pm .stage, .pm .numlist, .pm .pm-table, .pm .gantt { border-radius: 24px; }
+
+/* 編號圓、膠囊、代碼：漸層＋光暈 */
+.pm .pm-dot { background: var(--grad, var(--g-n)); box-shadow: 0 12px 24px -10px color-mix(in srgb, var(--tone, #0A3161) 70%, transparent), 0 0 0 6px color-mix(in srgb, var(--tone, #0A3161) 10%, transparent); }
+.pm .pm-dot.bg-n, .pm .pm-dot.bg-t, .pm .pm-dot.bg-o, .pm .pm-dot.bg-r, .pm .pm-dot.bg-g, .pm .pm-dot.bg-y { box-shadow: 0 12px 24px -10px rgba(16, 46, 110, 0.5), 0 0 0 6px rgba(16, 46, 110, 0.06); }
+.pm .pm-pill { background: var(--grad, var(--g-n)); box-shadow: 0 10px 20px -12px color-mix(in srgb, var(--tone, #0A3161) 80%, transparent); }
+.pm .pm-code { box-shadow: 0 8px 16px -10px rgba(16, 46, 110, 0.6); }
+
+/* 備註：淡底＋左側漸層圓點 */
+.pm .pm-note { position: relative; border-radius: 18px; border: 1px solid color-mix(in srgb, var(--tone) 14%, transparent); background: linear-gradient(90deg, var(--soft), color-mix(in srgb, var(--soft) 45%, #fff)); }
+/* 結語橫幅：品牌漸層＋裝飾圓 */
+.pm .pm-banner { position: relative; overflow: hidden; border-radius: 22px; background:
+    radial-gradient(circle at 94% 18%, rgba(255, 255, 255, 0.16) 0 70px, transparent 71px),
+    radial-gradient(circle at 88% 120%, rgba(255, 255, 255, 0.1) 0 110px, transparent 111px),
+    var(--g-brand); box-shadow: 0 30px 60px -30px rgba(16, 46, 110, 0.7); }
+.pm .pm-pair { border-radius: 20px; border: 1px solid color-mix(in srgb, var(--tone) 14%, transparent); }
+
+/* ---------- 表格 ---------- */
+.pm .pm-table { overflow: hidden; }
+.pm .pm-tr--head { background: linear-gradient(100deg, #0A3161 0%, #234C9E 70%, #2D5BD8 100%); }
+.pm .pm-tr { border-top-color: #EEF1F6; }
+.pm .pm-tr:nth-child(odd):not(.pm-tr--head) { background: #F8FAFD; }
+.pm .pm-td + .pm-td { border-left-color: #EEF1F6; }
+.pm .pm-td.is-strong { font-size: 21px; }
+
+/* ---------- 卡片（清單卡） ---------- */
+.pm .pm-card { overflow: hidden; }
+.pm .pm-card__bar { background: var(--grad, var(--g-n)); }
+.pm .pm-card__body { background: linear-gradient(180deg, color-mix(in srgb, var(--soft) 70%, #fff) 0%, #fff 160px); }
+.pm .pm-list li::before { background: var(--grad, var(--tone)); box-shadow: 0 0 0 4px color-mix(in srgb, var(--tone) 12%, transparent); }
+
+/* ---------- 磚塊：拿掉上緣色帶，改角落漸層光圈 ---------- */
+.pm .pm-tile::before { left: auto; right: -46px; top: -46px; width: 140px; height: 140px; border-radius: 50%; background: var(--grad); opacity: 0.13; }
+.pm .pm-tile::after { content: ""; position: absolute; right: 22px; top: 22px; width: 12px; height: 12px; border-radius: 50%; background: var(--grad); box-shadow: 0 0 0 5px color-mix(in srgb, var(--tone) 14%, transparent); }
+.pm .pm-tile.is-soft { background: linear-gradient(160deg, var(--soft), #fff); }
+.pm .pm-tile__no { display: inline-grid; place-items: center; width: 40px; height: 40px; margin-right: 12px; border-radius: 50%; background: var(--grad); color: #fff; font-size: 17px; vertical-align: middle; box-shadow: 0 8px 16px -8px var(--tone); }
+.pm .pm-tile.has-icon::after, .pm .pm-tile:has(> .pm-dot)::after { display: none; }
+
+/* ---------- 邊界大數字：環形＋數字 ---------- */
+.pm .pm-kpi { flex-direction: row; align-items: center; gap: 22px; padding: 22px 24px; border-left: 1px solid var(--dv-line); }
+.pm-kpi__ring { position: relative; flex: none; display: grid; place-items: center; width: 136px; height: 136px; }
+.pm-kpi__ring .pm-ring { position: absolute; inset: 0; }
+.pm .pm-kpi__v { position: relative; display: grid; justify-items: center; font-size: 40px; line-height: 1; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.pm .pm-kpi__v small { margin: 6px 0 0; font-size: 17px; font-weight: 700; }
+.pm-kpi__txt { display: grid; gap: 8px; min-width: 0; }
+.pm .pm-nodo { border-radius: 24px; background: linear-gradient(160deg, var(--s-r), #fff); border: 1px dashed color-mix(in srgb, var(--p-r) 40%, transparent); }
+
+/* 環形圖 */
+.pm-ring { width: 100%; height: 100%; overflow: visible; }
+.pm-ring__track { fill: none; stroke: var(--dv-track); stroke-width: 9; }
+.pm-ring__arc { fill: none; stroke-width: 9; stroke-linecap: round; filter: drop-shadow(0 4px 6px rgba(16, 46, 110, 0.18)); }
+
+/* ---------- 關稅差距：環形 ---------- */
+.pm .pm-delta { position: relative; width: 210px; height: 210px; background: none; box-shadow: none; color: var(--p-o); }
+.pm .pm-delta .pm-ring { position: absolute; inset: 0; }
+.pm .pm-delta::before { content: ""; position: absolute; inset: 22px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, var(--s-o)); box-shadow: 0 24px 40px -24px rgba(224, 122, 52, 0.7); }
+.pm-delta__in { position: relative; display: grid; place-items: center; }
+.pm .pm-delta b { font-size: 58px; background: var(--g-o); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.pm .pm-delta span { color: #B85A1C; font-size: 17px; }
+
+/* 關稅長條：漸層、圓角、段間留縫 */
+.pm .tariff { border-bottom-color: #E3E8F0; }
+.pm .tariff__stack { gap: 3px; border-radius: 18px 18px 6px 6px; box-shadow: 0 30px 50px -30px rgba(16, 46, 110, 0.6); }
+.pm .tariff__seg { border-radius: 6px; }
+.pm .tariff__seg:first-child { border-radius: 18px 18px 6px 6px; }
+
+/* ---------- WBS 長條 ---------- */
+.pm .wbsbar__name { border-radius: 16px; }
+.pm .wbsbar__track { position: relative; height: 22px; border-radius: 999px; background: var(--dv-track); }
+.pm .wbsbar__bar { position: relative; border-radius: 999px; box-shadow: 0 10px 18px -10px rgba(16, 46, 110, 0.55); }
+.pm .wbsbar__bar::after { content: ""; position: absolute; right: 3px; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; background: #fff; opacity: 0.9; }
+.pm .pm-dots { border-radius: 24px; background: linear-gradient(160deg, #F3F6FB, #fff); border: 1px solid var(--dv-line); }
+.pm .pm-dots li i { box-shadow: 0 0 0 5px rgba(16, 46, 110, 0.06); }
+
+/* ---------- 甘特圖 ---------- */
+.pm .gantt__months span { border-radius: 999px; background: #F1F4F9; }
+.pm .gantt__track { border-radius: 999px; }
+.pm .gantt__bar { border-radius: 999px; box-shadow: 0 14px 24px -14px rgba(16, 46, 110, 0.7); }
+.pm .gantt__join em { background: var(--g-r); box-shadow: 0 10px 20px -10px var(--p-r); }
+
+/* ---------- 里程碑時間線 ---------- */
+.pm .tline__axis { height: 6px; margin-top: -3px; border-radius: 3px; background: linear-gradient(90deg, #C7D3EA, #3CCBBE 60%, #12807C); opacity: 0.6; }
+.pm .tline__dot { background: var(--g-t); border-width: 5px; box-shadow: 0 0 0 7px rgba(18, 128, 124, 0.12), 0 8px 16px -6px rgba(16, 46, 110, 0.6); }
+.pm .tline__stem { background: linear-gradient(180deg, rgba(18, 128, 124, 0.15), var(--p-t)); }
+.pm .tline__pt.is-down .tline__stem { background: linear-gradient(0deg, rgba(18, 128, 124, 0.15), var(--p-t)); }
+.pm .tline__pt.is-hot .tline__dot { background: var(--g-r); box-shadow: 0 0 0 7px rgba(200, 68, 63, 0.14), 0 8px 16px -6px rgba(200, 68, 63, 0.7); }
+.pm .tline__pt.is-hot .tline__stem { background: linear-gradient(180deg, rgba(200, 68, 63, 0.15), var(--p-r)); }
+.pm .tline__pt.is-hot.is-down .tline__stem { background: linear-gradient(0deg, rgba(200, 68, 63, 0.15), var(--p-r)); }
+
+/* ---------- 成本架構 ---------- */
+.pm .costbar__bar { gap: 4px; filter: drop-shadow(0 24px 30px rgba(16, 46, 110, 0.22)); }
+.pm .costbar__seg { border-right: 0; border-radius: 8px; }
+.pm .costbar__seg:first-child { border-radius: 22px 8px 8px 22px; }
+.pm .costbar__seg:last-child { border-radius: 8px 22px 22px 8px; }
+.pm .costbar__line i { height: 2px; background: repeating-linear-gradient(90deg, var(--tone) 0 10px, transparent 10px 16px); }
+.pm .costbar__line span { border-radius: 999px; padding: 2px 16px; border: 1px solid color-mix(in srgb, var(--tone) 30%, transparent); }
+
+/* ---------- 品質關卡、權力方格、風險矩陣 ---------- */
+.pm .stage { overflow: hidden; }
+.pm .stage h3 { border-radius: 0; }
+.pm .stages__arrow { color: color-mix(in srgb, var(--tone) 70%, #fff); }
+.pm .quad__cell { border-radius: 22px; background: linear-gradient(160deg, #F3F6FB, #fff); border: 1px solid var(--dv-line); }
+.pm .quad__cell.is-hot { background: linear-gradient(160deg, var(--s-r), #fff); }
+.pm .quad__chip { background: var(--g-t); box-shadow: 0 8px 16px -10px var(--p-t); }
+.pm .quad__cell.is-hot .quad__chip { background: var(--g-r); box-shadow: 0 8px 16px -10px var(--p-r); }
+.pm .mx__cell { border-radius: 12px; }
+.pm .mx__cell--lo { background: linear-gradient(135deg, #EAF5EC, #D3E8D8); }
+.pm .mx__cell--mid { background: linear-gradient(135deg, #FBEFD3, #F5D99C); }
+.pm .mx__cell--hi { background: var(--g-r); color: #fff; box-shadow: 0 10px 18px -12px var(--p-r); }
+.pm .risks__item em { background: var(--g-r); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+/* ---------- 分類列、風險因應卡、編號清單（拿掉色條） ---------- */
+.pm .qrows__row { position: relative; padding-left: 70px; border-left: 1px solid var(--dv-line); border-radius: 20px; }
+.pm .qrows__row::before { content: ""; position: absolute; left: 28px; top: 50%; width: 22px; height: 22px; margin-top: -11px; border-radius: 50%; background: var(--grad); box-shadow: 0 0 0 7px color-mix(in srgb, var(--tone) 13%, transparent); }
+.pm .rcards__card { border-left: 1px solid var(--dv-line); border-radius: 20px; }
+.pm .numlist { border-top: 1px solid var(--dv-line); position: relative; overflow: hidden; }
+.pm .numlist::before { content: ""; position: absolute; right: -60px; top: -60px; width: 180px; height: 180px; border-radius: 50%; background: var(--grad); opacity: 0.12; }
+.pm .numlist li { grid-template-columns: 60px 1fr; align-items: center; }
+.pm .numlist li b { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--grad); color: #fff; font-size: 17px; box-shadow: 0 8px 16px -8px var(--tone); }
+
+/* ---------- 採購包、付款證據鏈、執行主軸 ---------- */
+.pm .pkgs__item, .pm .risks__item { border-radius: 20px; }
+.pm .chain__line { height: 4px; border-radius: 2px; background: linear-gradient(90deg, #C7D3EA, #3CCBBE, #4C8A5C); opacity: 0.55; }
+.pm .chain__item i { box-shadow: 0 0 0 7px rgba(16, 46, 110, 0.06), 0 10px 18px -8px rgba(16, 46, 110, 0.6); }
+.pm .lanes__name { border-radius: 18px; }
+.pm .lanes__mid { border-radius: 18px; background: #F3F6FB; }
+.pm .lanes__res { border-radius: 18px; background: linear-gradient(135deg, var(--soft), #fff); border: 1px solid color-mix(in srgb, var(--tone) 18%, transparent); }
+
+/* ---------- Gate、三個日期、流程步驟、清單 ---------- */
+.pm .gate__go { background: var(--g-t); box-shadow: 0 0 0 14px rgba(18, 128, 124, 0.1), 0 0 0 30px rgba(18, 128, 124, 0.05), 0 30px 60px -24px rgba(18, 128, 124, 0.8); }
+.pm .dates__circle { position: relative; width: 210px; height: 210px; background: none; box-shadow: none; color: var(--tone); }
+.pm .dates__circle .pm-ring { position: absolute; inset: 0; }
+.pm .dates__circle::before { content: ""; position: absolute; inset: 24px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, var(--soft)); box-shadow: 0 24px 44px -26px var(--tone); }
+.pm .dates__circle em { position: relative; font-style: normal; font-size: 52px; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.pm .dates__box { border-radius: 22px; }
+.pm .dates__arrow i { background: linear-gradient(90deg, #D5DCE8, #9AA9C2); }
+.pm .proc__item span { border-radius: 20px; }
+.pm .checks__mark { box-shadow: 0 0 0 7px rgba(16, 46, 110, 0.06), 0 10px 18px -8px rgba(16, 46, 110, 0.6); }
+.pm .checks__row span { border-radius: 20px; }
+.pm .pm-flow__box { border-radius: 18px; background: linear-gradient(135deg, var(--soft), #fff); }
+
+/* ---------- S 曲線面積 ---------- */
+.scurve__fill { stroke: none; }
+
+/* ---------- 手機 ---------- */
+.is-mobile .pm .pm-tile, .is-mobile .pm .pm-kpi, .is-mobile .pm .pm-card, .is-mobile .pm .stage, .is-mobile .pm .numlist, .is-mobile .pm .pm-table, .is-mobile .pm .gantt { border-radius: 16px; }
+.is-mobile .pm .pm-tile::before { right: -34px; top: -34px; width: 90px; height: 90px; }
+.is-mobile .pm .pm-tile::after { right: 12px; top: 12px; width: 8px; height: 8px; box-shadow: 0 0 0 3px color-mix(in srgb, var(--tone) 14%, transparent); }
+.is-mobile .pm .pm-tile__no { width: 26px; height: 26px; margin-right: 8px; font-size: 12px; }
+.is-mobile .pm .pm-kpi { gap: 14px; padding: 12px 14px; border-left-width: 1px; }
+.is-mobile .pm-kpi__ring { width: 84px; height: 84px; }
+.is-mobile .pm .pm-kpi__v { font-size: 24px; }
+.is-mobile .pm .pm-kpi__v small { margin-top: 2px; font-size: 11px; }
+.is-mobile .pm .pm-delta { width: 120px; height: 120px; }
+.is-mobile .pm .pm-delta::before { inset: 14px; }
+.is-mobile .pm .pm-delta b { font-size: 32px; }
+.is-mobile .pm .pm-delta span { font-size: 11px; }
+.is-mobile .pm-ring__track, .is-mobile .pm-ring__arc { stroke-width: 10; }
+.is-mobile .pm .qrows__row { padding-left: 40px; border-left-width: 1px; border-radius: 14px; }
+.is-mobile .pm .qrows__row::before { left: 14px; top: 16px; margin-top: 0; width: 14px; height: 14px; box-shadow: 0 0 0 4px color-mix(in srgb, var(--tone) 13%, transparent); }
+.is-mobile .pm .rcards__card { border-left-width: 1px; border-radius: 14px; }
+.is-mobile .pm .numlist { border-top-width: 1px; border-radius: 14px; }
+.is-mobile .pm .numlist li { grid-template-columns: 34px 1fr; }
+.is-mobile .pm .numlist li b { width: 26px; height: 26px; font-size: 11px; }
+.is-mobile .pm .dates__circle { width: 84px; height: 84px; }
+.is-mobile .pm .dates__circle::before { inset: 10px; }
+.is-mobile .pm .dates__circle em { font-size: 20px; }
+.is-mobile .pm .pm-dot { box-shadow: 0 8px 16px -8px color-mix(in srgb, var(--tone, #0A3161) 70%, transparent), 0 0 0 4px color-mix(in srgb, var(--tone, #0A3161) 10%, transparent); }
+.is-mobile .pm .gate__go { box-shadow: 0 0 0 8px rgba(18, 128, 124, 0.1), 0 0 0 16px rgba(18, 128, 124, 0.05), 0 20px 40px -20px rgba(18, 128, 124, 0.8); }
+.pm .pm-kpi__v.is-long { font-size: 30px; }
+.is-mobile .pm .pm-kpi__v.is-long { font-size: 18px; }
+
+/* =========================================================
+   專案概要頁：深色數據儀表板（中央地球儀，與封面同一個地球儀元件）
+   ========================================================= */
+.pm-dash { display: grid; grid-template-columns: 380px 1fr 360px; grid-template-rows: auto 1fr; column-gap: 28px; row-gap: 24px; align-items: stretch; top: 118px; bottom: 70px; }
+.dash__grid { position: absolute; inset: -40px -60px; z-index: -1; pointer-events: none;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1.4px); background-size: 30px 30px;
+  -webkit-mask-image: radial-gradient(ellipse 60% 70% at 50% 55%, #000 20%, transparent 80%); mask-image: radial-gradient(ellipse 60% 70% at 50% 55%, #000 20%, transparent 80%); }
+.dash__head { grid-column: 1 / 3; grid-row: 1; }
+.pm-dash .pm-ov__title { margin-top: 12px; font-size: 46px; line-height: 1.2; }
+.pm-dash .pm-ov__title > span { display: inline; }
+.pm-dash .pm-ov__title > span + span { margin-left: 0.5em; }
+.pm-dash .pm-ov__lead { margin-top: 10px; padding: 0; border: 0; font-size: 20px; }
+
+/* 左：三個邊界數字 */
+.dash__left { grid-column: 1; grid-row: 2; display: flex; flex-direction: column; justify-content: space-between; gap: 18px; }
+.pm-dash .pm-ov__stat { position: relative; flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 18px 28px 20px; border-radius: 24px; border: 1px solid rgba(255, 255, 255, 0.13); border-left: 1px solid rgba(255, 255, 255, 0.13); background: linear-gradient(150deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.03)); backdrop-filter: blur(14px); box-shadow: 0 30px 60px -36px rgba(0, 0, 0, 0.6); }
+.pm-dash .pm-ov__stat.t-t { --tone: #4FC4BE; --g2: linear-gradient(90deg, #8EF3E8, #3CCBBE); }
+.pm-dash .pm-ov__stat.t-n { --tone: #7FA7DA; --g2: linear-gradient(90deg, #BFD3FF, #5C8BEA); }
+.pm-dash .pm-ov__stat.t-o { --tone: #F5A266; --g2: linear-gradient(90deg, #FFD8A6, #F5A266); }
+.pm-dash .pm-ov__h { order: -1; margin: 0; font-size: 18px; color: var(--c-on-dark-sub); letter-spacing: 0.12em; }
+.pm-dash .pm-ov__v { margin-top: 4px; font-size: 56px; line-height: 1.05; background: var(--g2); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.pm-dash .pm-ov__v small { font-size: 24px; }
+.pm-ov__bar { display: block; height: 4px; margin: 12px 0 10px; border-radius: 2px; background: var(--g2); box-shadow: 0 0 14px var(--tone); width: 100%; }
+.pm-dash .pm-ov__sub { margin: 0; font-size: 16px; }
+
+/* 中：地球儀＋光環＋兩張數據卡 */
+.dash__center { position: relative; grid-column: 2; grid-row: 2; min-width: 0; }
+.dash__halo { position: absolute; left: 50%; top: 250px; width: 0; height: 0; pointer-events: none; }
+.dash__halo i { position: absolute; left: 0; top: 0; border-radius: 50%; border: 1px solid rgba(140, 190, 255, 0.16); transform: translate(-50%, -50%); }
+.dash__halo i:nth-child(1) { width: 560px; height: 560px; background: radial-gradient(circle, rgba(76, 123, 234, 0.22), transparent 62%); }
+.dash__halo i:nth-child(2) { width: 660px; height: 660px; border-style: dashed; border-color: rgba(140, 190, 255, 0.14); }
+.dash__halo i:nth-child(3) { width: 780px; height: 780px; border-color: rgba(140, 190, 255, 0.07); }
+.pm-ov__globe { position: absolute; left: 50%; top: 250px; width: 540px; height: 540px; margin: -270px 0 0 -270px; }
+.pm-ov__globe svg { display: block; width: 100%; height: 100%; }
+/* 地球儀深色版：點陣陸地、發光邊緣 */
+.pm-ov__globe .globe__orbit { stroke: rgba(140, 190, 255, 0.35); }
+.pm-ov__globe .globe__sphere { fill: rgba(30, 70, 150, 0.55); }
+.pm-ov__globe .globe__back { fill: #9CC3FF; opacity: 0.1; }
+.pm-ov__globe .globe__grid { stroke: #9CC3FF; stroke-width: 1; }
+.pm-ov__globe .globe__grid--back { opacity: 0.08; }
+.pm-ov__globe .globe__grid--front { opacity: 0.22; }
+.pm-ov__globe .globe__land { fill: url(#pm-dotland); }
+.pm-ov__globe .globe__land--tw { fill: #7FF0E4; }
+.pm-ov__globe .globe__land--th { fill: #FF6F8F; }
+.pm-ov__globe .globe__rim { stroke: rgba(150, 200, 255, 0.55); stroke-width: 2; filter: drop-shadow(0 0 10px rgba(120, 180, 255, 0.8)); }
+.pm-ov__globe .route__arc--move { stroke: #FF6F8F; filter: drop-shadow(0 0 6px rgba(255, 111, 143, 0.9)); }
+.pm-ov__globe .pt { stroke: #0B2350; }
+.pm-ov__globe .pt--from { fill: #7FF0E4; }
+.pm-ov__globe .pt--new { fill: #FF6F8F; }
+.pm-ov__globe .pulse { stroke: #FF6F8F; }
+.pm-ov__globe text { stroke: #0B2350; }
+.pm-ov__globe .pt__label--from { fill: #BFFBF4; }
+.pm-ov__globe .pt__label--new { fill: #FFC2CF; }
+.pm-ov__globe .pt__sub { fill: rgba(220, 232, 255, 0.75); }
+
+.dash__cards { position: absolute; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.dash__card { position: relative; padding: 18px 22px; border-radius: 24px; border: 1px solid rgba(255, 255, 255, 0.14); background: linear-gradient(150deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.04)); backdrop-filter: blur(16px); box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.65); color: var(--c-white); }
+.dash__k { font-size: 16px; font-weight: 700; color: var(--c-on-dark-sub); letter-spacing: 0.14em; }
+.dash__big { margin: 2px 0 6px; font-size: 40px; font-weight: 600; line-height: 1.05; background: linear-gradient(90deg, #FFD8A6, #F5A266); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.dash__big small { margin-left: 8px; font-family: var(--f-body); font-size: 18px; font-weight: 700; }
+.dash__bar { display: grid; grid-template-columns: 72px 1fr 44px; align-items: center; gap: 12px; margin-top: 10px; font-size: 15px; font-weight: 700; color: rgba(255, 255, 255, 0.85); }
+.dash__bar i, .dash__date i { display: block; position: relative; height: 8px; border-radius: 4px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
+.dash__bar i b, .dash__date i b { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: var(--grad); box-shadow: 0 0 12px var(--tone); }
+.dash__bar em { font-style: normal; text-align: right; font-size: 17px; }
+.dash__facts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; align-content: center; }
+.dash__fact p { white-space: nowrap; font-size: 34px; font-weight: 600; line-height: 1.05; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; filter: brightness(1.35); }
+.dash__fact small { margin-left: 3px; font-family: var(--f-body); font-size: 13px; font-weight: 700; }
+.dash__fact > span { display: block; margin-top: 2px; font-size: 13px; color: var(--c-on-dark-sub); letter-spacing: 0.04em; }
+
+/* 右：團隊＋三個關鍵日期 */
+.dash__right { grid-column: 3; grid-row: 1 / 3; display: flex; flex-direction: column; gap: 20px; }
+.pm-dash .pm-ov__team { flex: 1; padding: 26px 30px; border-radius: 26px; }
+.pm-dash .pm-ov__group { font-size: 56px; padding-bottom: 16px; }
+.pm-dash .pm-ov__team ul { gap: 16px 20px; margin: 22px 0 0; }
+.pm-dash .pm-ov__team li { font-size: 22px; }
+.dash__dates { flex: none; display: grid; gap: 16px; padding: 24px 30px 26px; }
+.dash__date p { display: flex; align-items: baseline; gap: 14px; margin-bottom: 8px; }
+.dash__date p b { min-width: 72px; font-size: 30px; font-weight: 600; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; filter: brightness(1.35); }
+.dash__date p span { font-size: 17px; font-weight: 700; color: rgba(255, 255, 255, 0.88); }
+
+/* 手機：直向堆疊 */
+.is-mobile .pm-dash { display: flex; flex-direction: column; gap: 14px; }
+.is-mobile .dash__grid { inset: 0; }
+.is-mobile .pm-dash .pm-ov__title { font-size: 26px; }
+.is-mobile .pm-dash .pm-ov__title > span { display: block; }
+.is-mobile .pm-dash .pm-ov__title > span + span { margin-left: 0; }
+.is-mobile .pm-dash .pm-ov__lead { font-size: 13px; }
+.is-mobile .dash__left { gap: 8px; }
+.is-mobile .pm-dash .pm-ov__stat { display: block; padding: 12px 16px; border-radius: 16px; }
+.is-mobile .pm-dash .pm-ov__h { font-size: 12px; }
+.is-mobile .pm-dash .pm-ov__v { font-size: 30px; }
+.is-mobile .pm-dash .pm-ov__v small { font-size: 14px; }
+.is-mobile .pm-ov__bar { margin: 6px 0; height: 3px; }
+.is-mobile .pm-dash .pm-ov__sub { font-size: 11px; }
+.is-mobile .dash__center { position: relative; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.is-mobile .dash__halo { top: 150px; }
+.is-mobile .dash__halo i:nth-child(1) { width: 320px; height: 320px; }
+.is-mobile .dash__halo i:nth-child(2) { width: 360px; height: 360px; }
+.is-mobile .dash__halo i:nth-child(3) { display: none; }
+.is-mobile .pm-ov__globe { position: relative; left: auto; top: auto; width: 300px; height: 300px; margin: 0; }
+.is-mobile .dash__cards { position: relative; grid-template-columns: 1fr; gap: 10px; width: 100%; }
+.is-mobile .dash__card { padding: 14px 16px; border-radius: 16px; }
+.is-mobile .dash__k { font-size: 12px; }
+.is-mobile .dash__big { font-size: 28px; }
+.is-mobile .dash__big small { font-size: 12px; }
+.is-mobile .dash__bar { grid-template-columns: 64px 1fr 40px; font-size: 12px; }
+.is-mobile .dash__bar em { font-size: 13px; }
+.is-mobile .dash__fact p { font-size: 26px; }
+.is-mobile .dash__fact small, .is-mobile .dash__fact > span { font-size: 11px; }
+.is-mobile .dash__right { gap: 10px; }
+.is-mobile .pm-dash .pm-ov__team { padding: 16px 18px; }
+.is-mobile .pm-dash .pm-ov__group { font-size: 30px; padding-bottom: 10px; }
+.is-mobile .pm-dash .pm-ov__team ul { margin-top: 12px; }
+.is-mobile .pm-dash .pm-ov__team li { font-size: 13px; }
+.is-mobile .dash__dates { gap: 10px; padding: 14px 16px; }
+.is-mobile .dash__date p b { min-width: 48px; font-size: 20px; }
+.is-mobile .dash__date p span { font-size: 12px; }
+.slide--pm-dark .blob { opacity: 0.55; }
+.is-mobile .dash__center { grid-row: auto; }

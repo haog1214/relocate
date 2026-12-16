@@ -282,6 +282,14 @@
     // 封面地球儀
     const slot = document.querySelector("#cover .globe-slot");
     if (slot && window.Globe) Globe.mount(slot); // 見 js/globe.js
+    // 專案概要頁的地球儀：只在該頁顯示時自轉
+    document.querySelectorAll(".pm-ov__globe").forEach((h) => {
+      if (!window.Globe || !Globe.create) return;
+      const g = Globe.create({ active: () => !!h.closest(".slide.is-active") });
+      g.mount(h);
+      g.startAutoRotate();
+      h._globe = g;
+    });
 
     splitText(document);
     if (window.PMPage) PMPage.fit();

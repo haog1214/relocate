@@ -39,6 +39,21 @@
       </header>`;
   }
 
+  /* ---------- 數據視覺：共用漸層（每個色調一組，由亮到深）＋環形圖 ---------- */
+  const GRAD = { n: ["#4C7BEA", "#0A3161"], t: ["#3CCBBE", "#12807C"], o: ["#F6B26B", "#E07A34"], r: ["#F08A7E", "#C8443F"], g: ["#8FD19C", "#4C8A5C"], y: ["#F0D17A", "#C4952F"] };
+  if (!document.getElementById("pm-defs")) {
+    const defs = `<svg id="pm-defs" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>${Object.entries(GRAD)
+      .map(([k, [a, b]]) => `<linearGradient id="pmg-${k}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`)
+      .join("")}<pattern id="pm-dotland" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3.5" cy="3.5" r="2.2" fill="#BFE0FF"/></pattern></defs></svg>`;
+    document.body.insertAdjacentHTML("afterbegin", defs);
+  }
+  // 環形圖：pct 為弧長百分比（0–100），進場時由 0 畫到 pct
+  const ring = (pct, tone, cls = "") => `
+        <svg class="pm-ring ${cls}" viewBox="0 0 120 120" aria-hidden="true">
+          <circle class="pm-ring__track" cx="60" cy="60" r="52"/>
+          <circle class="pm-ring__arc" cx="60" cy="60" r="52" pathLength="100" stroke="url(#pmg-${tone})" data-p="${pct}" style="stroke-dasharray:${pct} 100" transform="rotate(-90 60 60)"/>
+        </svg>`;
+
   /* ---------- 區塊 ---------- */
   const B = {};
 
@@ -134,14 +149,13 @@
           .join("")}
       </div>`;
 
-  B.delta = (b) => `<div class="pm-delta"><b class="num">${esc(b.v)}</b><span>${esc(b.unit)}</span></div>`;
+  B.delta = (b) => `<div class="pm-delta t-o">${ring(Math.min(100, Math.abs(parseFloat(b.v)) || 0), "o")}<div class="pm-delta__in"><b class="num">${esc(b.v)}</b><span>${esc(b.unit)}</span></div></div>`;
 
   /* 邊界大數字卡 */
   B.kpi = (b) => `
       <div class="pm-kpi t-${b.tone} pmx">
-        <p class="pm-kpi__v num">${esc(b.v)}<small>${esc(b.unit)}</small></p>
-        <b>${esc(b.h)}</b>
-        <span>${esc(b.sub)}</span>
+        <div class="pm-kpi__ring">${ring(100, b.tone)}<p class="pm-kpi__v num${String(b.v).length >= 4 ? " is-long" : ""}">${esc(b.v)}<small>${esc(b.unit)}</small></p></div>
+        <div class="pm-kpi__txt"><b>${esc(b.h)}</b><span>${esc(b.sub)}</span></div>
       </div>`;
   B.nodo = (b) => `<div class="pm-nodo pmx"><b>${esc(b.h)}</b>${b.list.map((t) => `<span>${esc(t)}</span>`).join("")}</div>`;
 
@@ -393,7 +407,7 @@
         .map(
           ([d, h, t, tone], k) => `${k ? `<li class="dates__arrow" aria-hidden="true"><i></i></li>` : ""}
         <li class="dates__item t-${tone}">
-          <span class="dates__circle bg-${tone} num">${esc(d)}</span>
+          <span class="dates__circle num">${ring(100, tone)}<em>${esc(d)}</em></span>
           <b>${esc(h)}</b>
           <span class="dates__box pmx">${esc(t)}</span>
         </li>`
@@ -454,6 +468,8 @@
           <div class="scurve__area">
             ${b.ticks.map((t) => `<i class="scurve__grid" style="bottom:${((t / b.max) * 100).toFixed(2)}%"></i>`).join("")}
             <svg class="scurve__svg" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="${esc(b.series.map((x) => x.name).join("、"))}">
+              <defs><linearGradient id="sc-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${GRAD[b.series[0].tone][0]}" stop-opacity="0.45"/><stop offset="1" stop-color="${GRAD[b.series[0].tone][0]}" stop-opacity="0"/></linearGradient></defs>
+              <polygon class="scurve__fill" fill="url(#sc-fill)" points="${b.series[0].values.map((v, k) => `${X(k).toFixed(2)},${Y(v).toFixed(2)}`).join(" ")} 100,100 0,100"/>
               ${b.series
                 .map((x) => `<polyline class="scurve__line s-${x.tone}" vector-effect="non-scaling-stroke" points="${x.values.map((v, k) => `${X(k).toFixed(2)},${Y(v).toFixed(2)}`).join(" ")}"/>`)
                 .join("")}
@@ -494,32 +510,77 @@
     return B[b.t] ? B[b.t](b) : "";
   }
 
-  /* 簡報大綱第 1 頁：專案概要（深色） */
+  /* 簡報大綱第 1 頁：專案概要（深色數據儀表板，中央為地球儀） */
   function overview(d) {
+    const t0 = Date.parse(d.dates.start), t1 = Date.parse(d.dates.end);
+    const tMax = Math.max(...d.tariff.bars.map((x) => x[1]));
     return `
-      <div class="pm pm--overview">
-        <div class="pm-ov__main">
+      <div class="pm pm--overview pm-dash">
+        <i class="dash__grid" aria-hidden="true"></i>
+        <div class="dash__head">
           <p class="t-label pm-ov__label">${esc(d.label)}</p>
           <h1 class="pm-ov__title">${d.title.map((t) => `<span class="split">${esc(t)}</span>`).join("")}</h1>
           <p class="pm-ov__lead fx">${esc(d.lead)}</p>
-          <div class="pm-ov__stats">
-            ${d.stats
-              .map(
-                (s) => `
-            <div class="pm-ov__stat t-${s.tone}">
-              <p class="pm-ov__v num"><span class="count" data-to="${s.count}"${s.comma ? ' data-comma="1"' : ""}>0</span><small>${esc(s.unit)}</small></p>
-              <b class="pm-ov__h">${esc(s.h)}</b>
-              <p class="pm-ov__sub">${esc(s.sub)}</p>
-            </div>`
-              )
-              .join("")}
+        </div>
+
+        <div class="dash__left">
+          ${d.stats
+            .map(
+              (s) => `
+          <div class="pm-ov__stat t-${s.tone}">
+            <b class="pm-ov__h">${esc(s.h)}</b>
+            <p class="pm-ov__v num"><span class="count" data-to="${s.count}"${s.comma ? ' data-comma="1"' : ""}>0</span><small>${esc(s.unit)}</small></p>
+            <i class="pm-ov__bar" aria-hidden="true"></i>
+            <p class="pm-ov__sub">${esc(s.sub)}</p>
+          </div>`
+            )
+            .join("")}
+        </div>
+
+        <div class="dash__center">
+          <div class="dash__halo" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div class="pm-ov__globe"></div>
+          <div class="dash__cards">
+            <section class="dash__card dash__tariff">
+              <p class="dash__k">${esc(d.tariff.h)}</p>
+              <p class="dash__big num">${esc(d.tariff.v)}<small>${esc(d.tariff.unit)}</small></p>
+              ${d.tariff.bars
+                .map(
+                  ([n, v, tone]) => `
+              <div class="dash__bar t-${tone}"><span>${esc(n)}</span><i><b style="width:${((v / tMax) * 100).toFixed(1)}%"></b></i><em class="num">${v}%</em></div>`
+                )
+                .join("")}
+            </section>
+            <section class="dash__card dash__facts">
+              ${d.facts
+                .map(
+                  ([v, unit, t, tone]) => `
+              <div class="dash__fact t-${tone}"><p class="num"><span class="count" data-to="${v}">0</span><small>${esc(unit)}</small></p><span>${esc(t)}</span></div>`
+                )
+                .join("")}
+            </section>
           </div>
         </div>
-        <aside class="pm-ov__team">
-          <p class="pm-ov__group">${esc(d.group)}</p>
-          <ul>${d.members.map((m) => `<li>${esc(m)}</li>`).join("")}</ul>
-          ${d.date ? `<p class="pm-ov__date num">${esc(d.date)}</p>` : ""}
-        </aside>
+
+        <div class="dash__right">
+          <aside class="pm-ov__team dash__card">
+            <p class="pm-ov__group">${esc(d.group)}</p>
+            <ul>${d.members.map((m) => `<li>${esc(m)}</li>`).join("")}</ul>
+          </aside>
+          <section class="dash__card dash__dates">
+            <p class="dash__k">${esc(d.dates.h)}</p>
+            ${d.dates.items
+              .map(([day, h, iso, tone]) => {
+                const pct = ((Date.parse(iso) - t0) / (t1 - t0)) * 100;
+                return `
+            <div class="dash__date t-${tone}">
+              <p><b class="num">${esc(day)}</b><span>${esc(h)}</span></p>
+              <i><b style="width:${pct.toFixed(1)}%"></b></i>
+            </div>`;
+              })
+              .join("")}
+          </section>
+        </div>
       </div>`;
   }
 
@@ -585,9 +646,19 @@
 
     // 專案概要（深色頁）
     if (pm.classList.contains("pm--overview")) {
-      tl.from($$(".pm-ov__stat", pm), { y: 40, opacity: 0, scale: 0.94, duration: 0.9, ease: E, stagger: 0.12 }, 0.5)
-        .from(pm.querySelector(".pm-ov__team"), { x: 60, opacity: 0, duration: 1, ease: E }, 0.4)
-        .from($$(".pm-ov__team li", pm), { y: 14, opacity: 0, duration: 0.45, ease: E, stagger: 0.05 }, 0.8);
+      const host = pm.querySelector(".pm-ov__globe");
+      tl.from(pm.querySelector(".dash__grid"), { opacity: 0, duration: 1.2 }, 0)
+        .from($$(".dash__halo i", pm), { scale: 0.6, opacity: 0, duration: 1.4, ease: E, stagger: 0.12 }, 0.15)
+        .from(host, { scale: 0.82, opacity: 0, duration: 1.3, ease: E }, 0.2)
+        .from($$(".pm-ov__stat", pm), { x: -40, opacity: 0, duration: 0.9, ease: E, stagger: 0.12 }, 0.45)
+        .from($$(".pm-ov__bar", pm), { scaleX: 0, transformOrigin: "0 50%", duration: 1.1, ease: "power3.out", stagger: 0.12 }, 0.8)
+        .from($$(".dash__cards .dash__card", pm), { y: 50, opacity: 0, duration: 1, ease: E, stagger: 0.14 }, 0.75)
+        .from($$(".dash__bar b", pm), { scaleX: 0, transformOrigin: "0 50%", duration: 1.1, ease: "power3.out", stagger: 0.12 }, 1.1)
+        .from($$(".dash__fact", pm), { y: 16, opacity: 0, duration: 0.6, ease: E, stagger: 0.07 }, 1.0)
+        .from($$(".dash__right .dash__card", pm), { x: 60, opacity: 0, duration: 1, ease: E, stagger: 0.15 }, 0.4)
+        .from($$(".pm-ov__team li", pm), { y: 14, opacity: 0, duration: 0.45, ease: E, stagger: 0.04 }, 0.8)
+        .from($$(".dash__date i b", pm), { scaleX: 0, transformOrigin: "0 50%", duration: 1.2, ease: "power3.out", stagger: 0.15 }, 1.1);
+      if (host && host._globe) tl.add(() => host._globe.spinIn(2.4), 0.2);
       return;
     }
 
@@ -627,6 +698,10 @@
     if (out) tl.from(out, { x: 40, opacity: 0, duration: 0.7, ease: E }, 1.2);
     const src = pm.querySelector(".pm-src");
     if (src) tl.from(src, { opacity: 0, duration: 0.7 }, 1.2);
+
+    // 環形圖：弧線由 0 畫到目標比例
+    const arcs = $$(".pm-ring__arc", pm);
+    if (arcs.length) tl.fromTo(arcs, { strokeDasharray: "0 100" }, { strokeDasharray: (k, el) => `${el.dataset.p} 100`, duration: 1.3, ease: "power2.inOut", stagger: 0.15 }, 0.5);
 
     // S 曲線：折線由左往右畫出，節點依序彈出
     const sc = pm.querySelector(".scurve");

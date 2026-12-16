@@ -1,5 +1,5 @@
 /* =========================================================
-   globe.js — 封面地球儀（地圖只出現在封面）
+   globe.js — 地球儀（封面＋專案概要頁；Globe.create() 可再建立一個）
    線框地球：正面實心陸地＋經緯線，背面陸地與經緯線以淡色透視
    航線：TAIWAN（台中）→ THAILAND（曼谷），英文標示
    依賴：d3-geo、topojson-client、data/world.js
@@ -32,6 +32,9 @@
   const pf = d3.geoPath(front);
   const pb = d3.geoPath(back);
 
+  /* 可建立多個地球儀（封面一個、專案概要頁一個）；opts.active() 回傳 false 時不自轉 */
+  function make(opts = {}) {
+  const active = opts.active || (() => !window.Nav || Nav.current === 0);
   let el = null;
   const $ = (s) => el.svg.querySelector(s);
 
@@ -117,7 +120,7 @@
   let intro = false; // 進場轉動期間不自轉
   function tick(time, deltaTime) {
     if (!spinning || hover || intro) return;
-    if (window.Nav && Nav.current !== 0) return; // 不在封面時不轉，省效能
+    if (!active()) return; // 不在畫面上時不轉，省效能
     let lon = view[0] - SPEED * (deltaTime / 1000);
     if (lon < -180) lon += 360;
     draw(lon, view[1]);
@@ -159,8 +162,10 @@
       },
     });
   }
-  const badge = document.querySelector(".cover__badge");
-  if (badge) badge.addEventListener("click", resetView);
+  if (opts.badge) {
+    const badge = document.querySelector(opts.badge);
+    if (badge) badge.addEventListener("click", resetView);
+  }
 
   /* 進場：地球從大西洋一側轉到亞洲 */
   function spinIn(duration = 2.4) {
@@ -177,5 +182,8 @@
     });
   }
 
-  window.Globe = { mount, draw, spinIn, startAutoRotate, resetView, FINAL };
+  return { mount, draw, spinIn, startAutoRotate, resetView, FINAL };
+  }
+
+  window.Globe = Object.assign(make({ badge: ".cover__badge" }), { create: make });
 })();
