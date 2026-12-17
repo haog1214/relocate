@@ -566,32 +566,25 @@
 .pm .quad__cell, .pm .pm-dots, .pm .lanes__mid { box-shadow: var(--dv-shadow); }
 
 /* =========================================================
-   霧面玻璃的「底光」：卡片後方鋪柔和的品牌色光暈，
-   讓 60% 磨砂卡片能透出淡淡色彩（三種配置依頁輪替）
+   頁卡本身的霧面玻璃質感（背景不變）：
+   上亮下透的漸層＋冷色霧感＋上緣高光＋細邊
    ========================================================= */
-.pm:not(.pm--overview)::before {
-  inset: -60px -120px -60px -80px;
-  background:
-    radial-gradient(420px 300px at 14% 82%, rgba(60, 203, 190, 0.34), transparent 70%),
-    radial-gradient(460px 320px at 52% 96%, rgba(76, 123, 234, 0.30), transparent 70%),
-    radial-gradient(420px 300px at 90% 70%, rgba(246, 178, 107, 0.30), transparent 70%),
-    radial-gradient(520px 340px at 84% 6%, rgba(76, 123, 234, 0.18), transparent 70%),
-    radial-gradient(380px 260px at 30% 18%, rgba(240, 138, 126, 0.14), transparent 70%);
+:root {
+  --glass-fill: linear-gradient(160deg,
+    rgba(255, 255, 255, 0.78) 0%,
+    rgba(255, 255, 255, 0.52) 45%,
+    rgba(236, 242, 252, 0.42) 100%);
+  --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 1px 0 0 rgba(255, 255, 255, 0.6), inset 0 -1px 0 rgba(16, 46, 110, 0.04);
 }
-.slide:nth-of-type(3n+1) .pm:not(.pm--overview)::before {
-  background:
-    radial-gradient(440px 300px at 86% 84%, rgba(60, 203, 190, 0.32), transparent 70%),
-    radial-gradient(460px 320px at 40% 98%, rgba(246, 178, 107, 0.28), transparent 70%),
-    radial-gradient(420px 300px at 8% 66%, rgba(76, 123, 234, 0.30), transparent 70%),
-    radial-gradient(500px 320px at 66% 10%, rgba(60, 203, 190, 0.16), transparent 70%),
-    radial-gradient(360px 260px at 20% 16%, rgba(76, 123, 234, 0.14), transparent 70%);
+.pm .pm-tile, .pm .pm-kpi, .pm .pm-card, .pm .stage, .pm .qrows__row, .pm .rcards__card, .pm .numlist,
+.pm .pkgs__item, .pm .risks__item, .pm .pm-table, .pm .gantt, .pm .wbsbar__name, .pm .lanes__name,
+.pm .pm-step span, .pm .checks__row span, .pm .dates__box, .pm .pm-flow.is-loop .pm-flow__item,
+.pm .pm-mate, .pm .route__card:not(.is-goal), .pm .quad__cell:not(.is-hot), .pm .pm-dots, .pm .lanes__mid {
+  background: var(--glass-fill);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow: var(--glass-rim), var(--dv-shadow);
 }
-.slide:nth-of-type(3n+2) .pm:not(.pm--overview)::before {
-  background:
-    radial-gradient(460px 320px at 24% 92%, rgba(76, 123, 234, 0.32), transparent 70%),
-    radial-gradient(420px 300px at 70% 86%, rgba(240, 138, 126, 0.24), transparent 70%),
-    radial-gradient(420px 300px at 96% 40%, rgba(60, 203, 190, 0.28), transparent 70%),
-    radial-gradient(480px 300px at 50% 8%, rgba(246, 178, 107, 0.16), transparent 70%),
-    radial-gradient(360px 260px at 4% 30%, rgba(60, 203, 190, 0.18), transparent 70%);
-}
-.is-mobile .pm:not(.pm--overview)::before { inset: -20px -20px -20px -20px; }
+.pm .pm-tile.is-soft { background: linear-gradient(160deg, color-mix(in srgb, var(--soft) 55%, transparent), rgba(255, 255, 255, 0.5) 60%, rgba(236, 242, 252, 0.42)); }
+.pm .quad__cell.is-hot, .pm .pm-nodo, .pm .alerts, .pm .pm-note, .pm .pm-pair, .pm .lanes__res, .pm .pm-flow__box { box-shadow: var(--glass-rim); }
+.pm .pm-tr:nth-child(odd):not(.pm-tr--head) { background: rgba(236, 241, 249, 0.35); }
+.is-mobile .pm-flow__item { background: var(--glass-fill); box-shadow: var(--glass-rim), var(--dv-shadow); }
