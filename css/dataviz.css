@@ -518,3 +518,7 @@
 .is-mobile .pm .route__list li::before { width: 6px; height: 6px; }
 .is-mobile .pm .route__step { font-size: 10px; }
 .is-mobile .pm .route__chev { left: 50%; top: -20px; width: 22px; height: 16px; margin: 0 0 0 -11px; clip-path: polygon(0 0, 50% 58%, 100% 0, 100% 42%, 50% 100%, 0 42%); }
+
+/* ---------- 五條執行主軸：列距 60 → 30px（縮小 50%），整組垂直置中 ---------- */
+.pm .lanes { justify-content: center; gap: 30px; }
+.is-mobile .pm .lanes { justify-content: flex-start; gap: 10px; }
