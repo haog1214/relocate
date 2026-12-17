@@ -522,3 +522,24 @@
 /* ---------- 五條執行主軸：列距 60 → 30px（縮小 50%），整組垂直置中 ---------- */
 .pm .lanes { justify-content: center; gap: 30px; }
 .is-mobile .pm .lanes { justify-content: flex-start; gap: 10px; }
+
+/* =========================================================
+   霧面磨砂（全站統一）：白卡一律 60% 白＋背景模糊＋白色細邊
+   ========================================================= */
+:root {
+  --glass: rgba(255, 255, 255, 0.6);
+  --glass-edge: rgba(255, 255, 255, 0.75);
+  --glass-blur: blur(16px) saturate(1.35);
+}
+.pm .pm-tile, .pm .pm-kpi, .pm .pm-card, .pm .stage, .pm .qrows__row, .pm .rcards__card, .pm .numlist,
+.pm .pkgs__item, .pm .risks__item, .pm .pm-table, .pm .gantt, .pm .wbsbar__name, .pm .lanes__name,
+.pm .pm-step span, .pm .checks__row span, .pm .dates__box, .pm .pm-flow.is-loop .pm-flow__item,
+.pm .pm-mate, .pm .route__card:not(.is-goal), .pm .pm-mates__legend span {
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-edge);
+}
+.pm .pm-tile.is-soft { background: linear-gradient(160deg, color-mix(in srgb, var(--soft) 70%, transparent), var(--glass)); }
+.pm .pm-tr:nth-child(odd):not(.pm-tr--head) { background: rgba(236, 241, 249, 0.45); }
+.is-mobile .pm-flow__item { background: var(--glass); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); border-color: var(--glass-edge); }
+.is-mobile .pm .proc__item { background: linear-gradient(100deg, color-mix(in srgb, var(--soft) 70%, transparent), var(--glass) 70%); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
