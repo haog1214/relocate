@@ -152,6 +152,7 @@
 .pm-team .pm-td { font-size: 20px; }
 .pm-team .pm-td.is-b { font-size: 21px; letter-spacing: 0.06em; }
 .pm-team__refs { flex-wrap: wrap; gap: 10px; }
+.pm-team__who { flex-direction: column; align-items: flex-start !important; justify-content: center; }
 .pm-ref { display: inline-flex; align-items: center; gap: 10px; height: 36px; padding: 0 14px 0 6px; border-radius: 18px; border: 1px solid var(--c-line); background: var(--c-white); color: var(--c-ink); font-size: 16px; font-weight: 600; cursor: pointer; transition: background 0.2s, color 0.2s, border-color 0.2s; }
 .pm-ref b { display: grid; place-items: center; height: 26px; padding: 0 10px; border-radius: 13px; background: var(--c-navy); color: var(--c-white); font-size: 13px; letter-spacing: 0.06em; }
 .pm-ref i { font-style: normal; color: var(--c-red); opacity: 0; transform: translateX(-4px); transition: 0.2s; }

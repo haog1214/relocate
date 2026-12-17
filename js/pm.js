@@ -85,7 +85,7 @@
           .map(
             ([who, unit, refs]) => `
         <div class="pm-tr" role="row"><i class="pm-tr__glow" aria-hidden="true"></i>
-          <div class="pm-td is-b" role="cell">${esc(who)}</div>
+          <div class="pm-td is-b pm-team__who" role="cell">${who.split("／").map((n) => `<span>${esc(n)}</span>`).join("")}</div>
           <div class="pm-td" role="cell">${esc(unit)}</div>
           <div class="pm-td pm-team__refs" role="cell">${refs
             .map(([p, t]) => {
