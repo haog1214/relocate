@@ -217,7 +217,7 @@
 
   /* 磚塊：色條＋（編號／圖示）＋標題＋說明＋小字／膠囊 */
   B.tiles = (b) => `
-      <div class="pm-tiles" style="--n:${b.cols}">
+      <div class="pm-tiles${b.big ? " is-big" : ""}" style="--n:${b.cols}">
         ${b.items
           .map(
             (s, k) => `

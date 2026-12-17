@@ -449,6 +449,7 @@
           t: "tiles",
           cols: 3,
           num: true,
+          big: true,
           items: [
             { h: "文件", t: "有效版次、泰國簽收", tone: "n" },
             { h: "設備", t: "SAT/校驗/工裝可用", tone: "t" },
