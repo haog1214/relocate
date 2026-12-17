@@ -103,6 +103,18 @@
     const b = e.target.closest(".pg-nav [data-go], .is-link[data-go]");
     if (b) go(Number(b.dataset.go));
   });
+
+  // 電腦版：點擊畫面空白處 → 下一頁（簡報筆的滑鼠左鍵模式也適用）
+  // 按鈕、連結、側欄、可點的卡片不觸發；拖曳或選取文字時也不觸發
+  let downX = 0, downY = 0;
+  window.addEventListener("pointerdown", (e) => { downX = e.clientX; downY = e.clientY; });
+  document.addEventListener("click", (e) => {
+    if (Stage.mobile || e.button !== 0 || Sidebar.isOpen()) return;
+    if (Math.hypot(e.clientX - downX, e.clientY - downY) > 6) return;
+    if (String(window.getSelection() || "").trim()) return;
+    if (e.target.closest("a, button, input, textarea, select, label, [data-go], [data-jump], .is-link, [role='button'], #sidebar, .pg-nav, .m-pager")) return;
+    next();
+  });
   // 簡報大綱的議程列：鍵盤 Enter 也能前往
   document.addEventListener("keydown", (e) => {
     const r = e.target.closest && e.target.closest(".pm-tr.is-link");
@@ -192,6 +204,10 @@
       case "F":
         if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
         else document.exitFullscreen?.();
+        break;
+      case "F5": // 簡報筆的「開始放映」鍵：改成進入全螢幕，避免重新整理網頁
+        e.preventDefault();
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
         break;
     }
   });
