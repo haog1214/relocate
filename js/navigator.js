@@ -46,6 +46,7 @@
     if (n > 0) Sidebar.update(n);
     history.replaceState(null, "", `#/${n + 1}`);
     announce(n);
+    syncPager();
 
     setTimeout(() => (busy = false), lock * 1000 + LOCK_EXTRA);
   }
@@ -72,6 +73,22 @@
       Motion.enter(slideEls[n]);
     }
     announce(n);
+    syncPager();
+  }
+
+  /* ---------- 手機版下方固定換頁按鈕 ---------- */
+  const pager = document.querySelector(".m-pager");
+  const pad2 = (v) => String(v).padStart(2, "0");
+  function syncPager() {
+    if (!pager) return;
+    pager.querySelector(".m-pager__count").textContent = `${pad2(cur + 1)} / ${pad2(TOTAL)}`;
+    pager.querySelector(".m-pager__prev").disabled = cur === 0;
+    pager.querySelector(".m-pager__next").disabled = cur === TOTAL - 1;
+    pager.classList.toggle("is-cover", cur === 0);
+  }
+  if (pager) {
+    pager.querySelector(".m-pager__next").addEventListener("click", () => next());
+    pager.querySelector(".m-pager__prev").addEventListener("click", () => prev());
   }
 
   function fromHash() {
@@ -108,6 +125,7 @@
   window.addEventListener(
     "wheel",
     (e) => {
+      if (Stage.mobile) return; // 手機版：滾動就是捲動頁面
       e.preventDefault();
       const now = performance.now();
       const gap = now - lastWheel;
@@ -140,6 +158,7 @@
     inScroll = !!(Stage.mobile && sc && sc.scrollHeight > sc.clientHeight + 2);
   }, { passive: true });
   window.addEventListener("touchend", (e) => {
+    if (Stage.mobile) return; // 手機版：滑動只捲動頁面，換頁改用下方按鈕
     const dx = e.changedTouches[0].clientX - tx;
     const dy = e.changedTouches[0].clientY - ty;
     // 手機版單元選單打開時，滑動不換頁（以免點選選單時誤翻）

@@ -281,3 +281,26 @@
 .is-mobile .wipe__no { font-size: 120px; }
 .is-mobile .wipe__en { font-size: 48px; }
 .is-mobile .wipe__zh { font-size: 20px; }
+
+/* ---------- 手機版：下方固定換頁按鈕 ---------- */
+.m-pager { display: none; }
+.is-mobile .m-pager {
+  position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+  z-index: 40; display: flex; align-items: center; gap: 8px; padding: 6px; border-radius: 32px;
+  background: rgba(255, 255, 255, 0.82); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  box-shadow: 0 18px 36px -18px rgba(10, 30, 70, 0.45), 0 0 0 1px rgba(10, 49, 97, 0.06);
+}
+.is-mobile .m-pager button { border: 0; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform 0.15s, opacity 0.2s; }
+.is-mobile .m-pager button:active { transform: scale(0.94); }
+.is-mobile .m-pager button:disabled { opacity: 0.35; pointer-events: none; }
+.is-mobile .m-pager__prev { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #EEF2F8; color: var(--c-navy); font-size: 18px; }
+.is-mobile .m-pager__prev i, .is-mobile .m-pager__next i { font-style: normal; }
+.is-mobile .m-pager__next { display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 18px 0 22px; border-radius: 22px;
+  background: linear-gradient(120deg, #0A3161 0%, #234C9E 70%, #2D5BD8 100%); color: #fff; font-size: 15px; font-weight: 700; letter-spacing: 0.12em;
+  box-shadow: 0 10px 20px -10px rgba(10, 49, 97, 0.7); }
+.is-mobile .m-pager__count { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; opacity: 0.7; }
+.is-mobile .m-pager__next i { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: rgba(255, 255, 255, 0.18); font-size: 13px; }
+.is-mobile .m-pager.is-cover .m-pager__prev { display: none; }
+.is-mobile:has(.sidebar.is-open) .m-pager { opacity: 0; pointer-events: none; }
+.is-mobile .m-pager, .is-mobile .m-pager button, .is-mobile .m-pager span, .is-mobile .m-pager b { white-space: nowrap; flex: none; }
+.is-mobile .m-pager__next { min-width: 176px; justify-content: space-between; }
