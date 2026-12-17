@@ -471,17 +471,47 @@
         .join("")}</ol>`;
 
   /* 變更控制六步驟 */
-  B.process = (b) => `
-      <ol class="proc">${b.items
-        .map(
-          ([h, t, tone], k) => `
-        <li class="proc__item t-${tone} pmx">
-          <i class="pm-dot num bg-${tone}">${k + 1}</i>
-          <b>${esc(h)}</b>
-          <span>${esc(t)}</span>
-        </li>`
-        )
-        .join("")}</ol>`;
+  /* 流程階梯：一條由左下往右上升起的藍色光帶，每一步立一根光柱＋光環，標題與說明在光柱上方 */
+  B.process = (b) => {
+    const n = b.items.length, W = 1400, H = 605, Y0 = 505, Y1 = 238;
+    const xs = b.items.map((_, k) => ((k + 0.5) / n) * W);
+    const ys = b.items.map((_, k) => Y0 - (k * (Y0 - Y1)) / Math.max(1, n - 1));
+    const slope = n > 1 ? (ys[0] - ys[1]) / (xs[1] - xs[0]) : 0;
+    const yAt = (x) => ys[0] + (xs[0] - x) * slope;
+    const T = 34, F = 24;
+    const pt = (x, y) => `${x.toFixed(1)},${y.toFixed(1)}`;
+    const top = [pt(0, yAt(0) - T), pt(W, yAt(W) - T), pt(W, yAt(W) + T), pt(0, yAt(0) + T)].join(" ");
+    const front = [pt(0, yAt(0) + T), pt(W, yAt(W) + T), pt(W, yAt(W) + T + F), pt(0, yAt(0) + T + F)].join(" ");
+    const seams = b.items.slice(1).map((_, k) => {
+      const x = ((k + 1) / n) * W, y = yAt(x);
+      return `<line x1="${(x + 12).toFixed(1)}" y1="${(y - T).toFixed(1)}" x2="${(x - 12).toFixed(1)}" y2="${(y + T).toFixed(1)}"/>`;
+    }).join("");
+    return `
+      <div class="proc">
+        <svg class="proc__band" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="proc-top" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#C9D9FB"/><stop offset="0.55" stop-color="#7FA2F2"/><stop offset="1" stop-color="#2D5BD8"/></linearGradient>
+            <linearGradient id="proc-front" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#B9CCF5"/><stop offset="1" stop-color="#173E9E"/></linearGradient>
+            <filter id="proc-blur" x="-10%" y="-50%" width="120%" height="200%"><feGaussianBlur stdDeviation="18"/></filter>
+          </defs>
+          <polygon class="proc__shadow" points="${front}" filter="url(#proc-blur)"/>
+          <polygon points="${front}" fill="url(#proc-front)"/>
+          <polygon points="${top}" fill="url(#proc-top)"/>
+          <g class="proc__seams">${seams}</g>
+        </svg>
+        <ol class="proc__list">${b.items
+          .map(
+            ([h, t, tone], k) => `
+          <li class="proc__item t-${tone} pmx" style="left:${((xs[k] / W) * 100).toFixed(3)}%;top:${((ys[k] / H) * 100).toFixed(3)}%">
+            <i class="proc__halo" aria-hidden="true"></i>
+            <i class="proc__ring" aria-hidden="true"></i>
+            <i class="proc__pillar" aria-hidden="true"></i>
+            <div class="proc__label"><em class="num">${pad2(k + 1)}</em><b>${esc(h)}</b><span>${esc(t)}</span></div>
+          </li>`
+          )
+          .join("")}</ol>
+      </div>`;
+  };
 
   /* 打勾／編號清單 */
   B.checks = (b) => `
@@ -738,6 +768,13 @@
       tl.fromTo($$(".pm-tr__glow", t), { opacity: 0.9 }, { opacity: 0, duration: 0.7, ease: "power2.out", stagger: 0.05 }, at + 0.3);
       tl.from($$(".pm-ref", t), { scale: 0.6, opacity: 0, duration: 0.5, ease: pop, stagger: 0.04 }, at + 0.5);
     });
+
+    // 流程階梯：光帶由左往右展開 → 光柱升起 → 光環擴散
+    if (pm.querySelector(".proc__band")) {
+      tl.fromTo($$(".proc__band", pm), { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 1.4, ease: "power2.inOut" }, 0.2);
+      tl.from($$(".proc__pillar", pm), { scaleY: 0, transformOrigin: "50% 100%", duration: 0.7, ease: E, stagger: 0.16 }, 0.7);
+      tl.from($$(".proc__ring, .proc__halo", pm), { scale: 0.3, opacity: 0, duration: 0.8, ease: E, stagger: 0.08 }, 0.8);
+    }
 
     // 工作分工卡：對應頁面依序滑入
     if (pm.querySelector(".pm-mate")) {
