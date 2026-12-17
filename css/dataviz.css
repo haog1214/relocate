@@ -352,7 +352,8 @@
 .pm .pm-mate__ava { flex: none; display: flex; }
 .pm .pm-mate__ava em { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--grad); color: #fff; font-style: normal; font-size: 24px; font-weight: 700; box-shadow: 0 12px 22px -10px var(--tone), inset 0 0 0 3px rgba(255, 255, 255, 0.25); }
 .pm .pm-mate__ava.is-duo em + em { margin-left: -16px; outline: 3px solid #fff; }
-.pm .pm-mate__id { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.pm .pm-mate__id { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.pm .pm-mate__name + .pm-mate__unit { margin-top: 1px; }
 .pm .pm-mate__name { display: flex; flex-direction: column; font-size: 24px; line-height: 1.2; letter-spacing: 0.06em; color: var(--c-navy); }
 .pm .pm-mate__unit { font-size: 15px; font-weight: 700; color: var(--tone); letter-spacing: 0.04em; white-space: nowrap; }
 .pm .pm-mate__refs { position: relative; display: flex; flex-direction: column; gap: 8px; padding-top: 16px; border-top: 1px dashed #E2E8F2; }
@@ -382,3 +383,7 @@
 .pm .pm-mate::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 90px; background: linear-gradient(180deg, transparent, var(--soft)); opacity: 0.55; pointer-events: none; }
 .is-mobile .pm .pm-mate__mark { font-size: 84px; bottom: -18px; }
 .is-mobile .pm .pm-mate::after { height: 50px; }
+.pm .pm-mate__name { font-size: 28px; }
+.pm .pm-mate__unit { font-size: 16px; }
+.is-mobile .pm .pm-mate__name { font-size: 18px; }
+.is-mobile .pm .pm-mate__unit { font-size: 12px; }

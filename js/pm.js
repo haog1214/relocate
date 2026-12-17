@@ -90,12 +90,12 @@
         <div class="pm-mates__grid">${o.rows
           .map(([who, unit, refs]) => {
             const names = who.split("／");
+            const units = [].concat(unit);
             return `
-          <article class="pm-mate t-${toneOf[who]} pmx" aria-label="${esc(names.join("、"))}：${esc(unit)}">
+          <article class="pm-mate t-${toneOf[who]} pmx" aria-label="${esc(names.join("、"))}：${esc(units.join("、"))}">
             <i class="pm-mate__bubble" aria-hidden="true"></i><i class="pm-mate__mark" aria-hidden="true">${esc(names[0].charAt(0))}</i>
             <header class="pm-mate__head">
-              <span class="pm-mate__ava${names.length > 1 ? " is-duo" : ""}" aria-hidden="true">${names.map((n) => `<em>${esc(n.charAt(0))}</em>`).join("")}</span>
-              <span class="pm-mate__id"><b class="pm-mate__name">${names.map((n) => `<span>${esc(n)}</span>`).join("")}</b><span class="pm-mate__unit">${esc(unit)}</span></span>
+              <span class="pm-mate__id"><b class="pm-mate__name">${names.map((n) => `<span>${esc(n)}</span>`).join("")}</b>${units.map((u) => `<span class="pm-mate__unit">${esc(u)}</span>`).join("")}</span>
             </header>
             <div class="pm-mate__refs">${refs
               .map(([p, t]) => {
@@ -695,9 +695,8 @@
       tl.from($$(".pm-ref", t), { scale: 0.6, opacity: 0, duration: 0.5, ease: pop, stagger: 0.04 }, at + 0.5);
     });
 
-    // 工作分工卡：頭像彈出 → 對應頁面依序滑入
+    // 工作分工卡：對應頁面依序滑入
     if (pm.querySelector(".pm-mate")) {
-      tl.from($$(".pm-mate__ava em", pm), { scale: 0, duration: 0.6, ease: pop, stagger: 0.04 }, 0.55);
       tl.from($$(".pm-mate .pm-ref", pm), { x: -14, opacity: 0, duration: 0.45, ease: E, stagger: 0.025 }, 0.75);
     }
 
