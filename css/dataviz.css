@@ -336,3 +336,49 @@
 .is-mobile .dash__date p span { font-size: 12px; }
 .slide--pm-dark .blob { opacity: 0.55; }
 .is-mobile .dash__center { grid-row: auto; }
+
+/* ---------- 工作分工：組員卡（5 欄 × 2 列） ---------- */
+.pm .pm-mates { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 16px; }
+.pm .pm-mates__legend { display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 700; color: #5A6B85; letter-spacing: 0.08em; }
+.pm .pm-mates__legend span { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 14px 0 10px; border-radius: 16px; background: #fff; box-shadow: var(--dv-shadow-sm); }
+.pm .pm-mates__legend span i { width: 12px; height: 12px; border-radius: 50%; }
+.pm .pm-mates__legend b { color: #B4BFD0; font-weight: 400; }
+.pm .pm-mates__grid { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.pm .pm-mate { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 18px; padding: 22px 20px; border-radius: 24px; background: #fff; box-shadow: var(--dv-shadow); transition: transform 0.35s cubic-bezier(.2,.8,.2,1), box-shadow 0.35s; }
+.pm .pm-mate:hover { transform: translateY(-4px); box-shadow: 0 36px 64px -34px rgba(16, 46, 110, 0.42), 0 4px 14px -8px rgba(16, 46, 110, 0.12); }
+.pm .pm-mate__bubble { position: absolute; right: -46px; top: -46px; width: 150px; height: 150px; border-radius: 50%; background: var(--grad); opacity: 0.1; pointer-events: none; }
+.pm .pm-mate__bubble::after { content: ""; position: absolute; left: 22px; bottom: 6px; width: 14px; height: 14px; border-radius: 50%; background: var(--grad); opacity: 0.9; }
+.pm .pm-mate__head { position: relative; display: flex; align-items: center; gap: 14px; }
+.pm .pm-mate__ava { flex: none; display: flex; }
+.pm .pm-mate__ava em { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--grad); color: #fff; font-style: normal; font-size: 24px; font-weight: 700; box-shadow: 0 12px 22px -10px var(--tone), inset 0 0 0 3px rgba(255, 255, 255, 0.25); }
+.pm .pm-mate__ava.is-duo em + em { margin-left: -16px; outline: 3px solid #fff; }
+.pm .pm-mate__id { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.pm .pm-mate__name { display: flex; flex-direction: column; font-size: 24px; line-height: 1.2; letter-spacing: 0.06em; color: var(--c-navy); }
+.pm .pm-mate__unit { font-size: 15px; font-weight: 700; color: var(--tone); letter-spacing: 0.04em; white-space: nowrap; }
+.pm .pm-mate__refs { position: relative; display: flex; flex-direction: column; gap: 8px; padding-top: 16px; border-top: 1px dashed #E2E8F2; }
+.pm .pm-mate .pm-ref { width: 100%; height: 36px; gap: 8px; padding: 0 10px 0 5px; border: 0; border-radius: 18px; background: #F3F6FB; font-size: 15px; font-weight: 600; color: var(--c-ink); text-align: left; }
+.pm .pm-mate .pm-ref span { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pm .pm-mate .pm-ref b { flex: none; height: 26px; padding: 0 9px; background: var(--grad); font-size: 12px; }
+.pm .pm-mate .pm-ref i { color: var(--tone); }
+.pm .pm-mate .pm-ref:hover, .pm .pm-mate .pm-ref:focus-visible { background: var(--soft); color: var(--tone); }
+.pm .pm-mate .pm-ref:hover b, .pm .pm-mate .pm-ref:focus-visible b { background: var(--grad); }
+
+.is-mobile .pm .pm-mates { gap: 10px; }
+.is-mobile .pm .pm-mates__legend { font-size: 11px; gap: 6px; letter-spacing: 0.02em; flex-wrap: wrap; }
+.is-mobile .pm .pm-mates__legend span { height: 24px; padding: 0 9px 0 7px; gap: 5px; }
+.is-mobile .pm .pm-mates__legend span i { width: 8px; height: 8px; }
+.is-mobile .pm .pm-mates__grid { grid-template-columns: 1fr; grid-template-rows: none; gap: 10px; }
+.is-mobile .pm .pm-mate { gap: 10px; padding: 14px; border-radius: 18px; }
+.is-mobile .pm .pm-mate__bubble { width: 100px; height: 100px; right: -34px; top: -34px; }
+.is-mobile .pm .pm-mate__ava em { width: 40px; height: 40px; font-size: 17px; }
+.is-mobile .pm .pm-mate__ava.is-duo em + em { margin-left: -12px; }
+.is-mobile .pm .pm-mate__name { font-size: 17px; letter-spacing: 0.03em; }
+.is-mobile .pm .pm-mate__unit { font-size: 12px; }
+.is-mobile .pm .pm-mate__refs { flex-direction: row; flex-wrap: wrap; gap: 6px; padding-top: 10px; }
+.is-mobile .pm .pm-mate .pm-ref { width: auto; height: 28px; font-size: 12px; padding: 0 10px 0 4px; gap: 6px; }
+.is-mobile .pm .pm-mate .pm-ref b { height: 20px; padding: 0 6px; font-size: 10px; }
+.is-mobile .pm .pm-mate .pm-ref i { display: none; }
+.pm .pm-mate__mark { position: absolute; right: -6px; bottom: -34px; font-style: normal; font-size: 150px; font-weight: 900; line-height: 1; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; opacity: 0.09; pointer-events: none; }
+.pm .pm-mate::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 90px; background: linear-gradient(180deg, transparent, var(--soft)); opacity: 0.55; pointer-events: none; }
+.is-mobile .pm .pm-mate__mark { font-size: 84px; bottom: -18px; }
+.is-mobile .pm .pm-mate::after { height: 50px; }

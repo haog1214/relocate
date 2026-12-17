@@ -77,26 +77,38 @@
       </div></div>`;
   };
 
-  /* 工作分工：組員｜單元｜本簡報對應頁面（頁面可點） */
-  B.team = (o) => `
-      <div class="pm-tw"><div class="pm-table pm-team" role="table">
-        <div class="pm-tr pm-tr--head" role="row">${o.head.map((h) => `<div class="pm-th" role="columnheader">${esc(h)}</div>`).join("")}</div>
-        ${o.rows
-          .map(
-            ([who, unit, refs]) => `
-        <div class="pm-tr" role="row"><i class="pm-tr__glow" aria-hidden="true"></i>
-          <div class="pm-td is-b pm-team__who" role="cell">${who.split("／").map((n) => `<span>${esc(n)}</span>`).join("")}</div>
-          <div class="pm-td" role="cell">${esc(unit)}</div>
-          <div class="pm-td pm-team__refs" role="cell">${refs
-            .map(([p, t]) => {
-              const n = CTX.page ? CTX.page(p) : -1;
-              return `<button type="button" class="pm-ref${go(n, t)}"><b class="num">P.${pad2(n + 1)}</b>${esc(t)}<i aria-hidden="true">→</i></button>`;
-            })
-            .join("")}</div>
-        </div>`
-          )
+  /* 工作分工：每列一張組員卡（頭像＋姓名＋單元＋可點的對應頁面）；同一人同色 */
+  B.team = (o) => {
+    const TONES = ["n", "t", "o", "r", "g", "y"];
+    const toneOf = {};
+    let k = 0;
+    o.rows.forEach(([who]) => { if (!(who in toneOf)) toneOf[who] = TONES[k++ % TONES.length]; });
+    const [hWho, hUnit, hRefs] = o.head;
+    return `
+      <div class="pm-mates">
+        <div class="pm-mates__legend pmx" aria-hidden="true"><span><i class="bg-n"></i>${esc(hWho)}</span><b>→</b><span><i class="bg-t"></i>${esc(hUnit)}</span><b>→</b><span><i class="bg-o"></i>${esc(hRefs)}</span></div>
+        <div class="pm-mates__grid">${o.rows
+          .map(([who, unit, refs]) => {
+            const names = who.split("／");
+            return `
+          <article class="pm-mate t-${toneOf[who]} pmx" aria-label="${esc(names.join("、"))}：${esc(unit)}">
+            <i class="pm-mate__bubble" aria-hidden="true"></i><i class="pm-mate__mark" aria-hidden="true">${esc(names[0].charAt(0))}</i>
+            <header class="pm-mate__head">
+              <span class="pm-mate__ava${names.length > 1 ? " is-duo" : ""}" aria-hidden="true">${names.map((n) => `<em>${esc(n.charAt(0))}</em>`).join("")}</span>
+              <span class="pm-mate__id"><b class="pm-mate__name">${names.map((n) => `<span>${esc(n)}</span>`).join("")}</b><span class="pm-mate__unit">${esc(unit)}</span></span>
+            </header>
+            <div class="pm-mate__refs">${refs
+              .map(([p, t]) => {
+                const n = CTX.page ? CTX.page(p) : -1;
+                return `<button type="button" class="pm-ref${go(n, t)}"><b class="num">P.${pad2(n + 1)}</b><span>${esc(t)}</span><i aria-hidden="true">→</i></button>`;
+              })
+              .join("")}</div>
+          </article>`;
+          })
           .join("")}
-      </div></div>`;
+        </div>
+      </div>`;
+  };
 
   B.card = (b) => `
       <section class="pm-card pm-card--${b.tone || "n"} pmx">
@@ -682,6 +694,12 @@
       tl.fromTo($$(".pm-tr__glow", t), { opacity: 0.9 }, { opacity: 0, duration: 0.7, ease: "power2.out", stagger: 0.05 }, at + 0.3);
       tl.from($$(".pm-ref", t), { scale: 0.6, opacity: 0, duration: 0.5, ease: pop, stagger: 0.04 }, at + 0.5);
     });
+
+    // 工作分工卡：頭像彈出 → 對應頁面依序滑入
+    if (pm.querySelector(".pm-mate")) {
+      tl.from($$(".pm-mate__ava em", pm), { scale: 0, duration: 0.6, ease: pop, stagger: 0.04 }, 0.55);
+      tl.from($$(".pm-mate .pm-ref", pm), { x: -14, opacity: 0, duration: 0.45, ease: E, stagger: 0.025 }, 0.75);
+    }
 
     // 一般區塊：依序浮現（卡片翻起、磚塊、清單列）
     const items = $$(".pmx", pm);
