@@ -387,3 +387,8 @@
 .pm .pm-mate__unit { font-size: 16px; }
 .is-mobile .pm .pm-mate__name { font-size: 18px; }
 .is-mobile .pm .pm-mate__unit { font-size: 12px; }
+/* 卡片浮起改用獨立的 translate，避免和 GSAP 的 transform 互搶而卡在 30px；整區往上移 */
+.pm .pm-mates { margin-top: -20px; }
+.pm .pm-mate { transition: translate 0.35s cubic-bezier(.2,.8,.2,1), box-shadow 0.35s; }
+.pm .pm-mate:hover { transform: none; translate: 0 -4px; }
+.is-mobile .pm .pm-mates { margin-top: 0; }
