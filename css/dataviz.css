@@ -427,3 +427,8 @@
 .is-mobile .pm .pm-mates__grid { row-gap: 34px; }
 .is-mobile .pm .pm-mate.has-photo .pm-ref { height: 28px; }
 .is-mobile .pm .pm-mate.has-photo .pm-ref b { height: 20px; }
+
+/* ---------- 流程輪播：背景色塊依序亮起（is-on），滑鼠停留同樣效果 ---------- */
+.pm .pm-flow.is-auto .pm-flow__item { transition: background 0.5s ease, box-shadow 0.5s ease, translate 0.5s cubic-bezier(.2,.8,.2,1); }
+.pm .pm-flow.is-auto .pm-flow__item.is-link:hover, .pm .pm-flow.is-auto .pm-flow__item.is-link:focus-visible { transform: none; }
+.pm .pm-flow.is-auto .pm-flow__item.is-on { background: var(--soft); box-shadow: 0 24px 50px -30px var(--tone); translate: 0 -4px; }

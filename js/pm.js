@@ -132,7 +132,7 @@
 
   /* 五大流程鏈：編號、流程、問題、輸出、時間（大綱頁可點選前往該流程） */
   B.flow = (b) => `
-      <ol class="pm-flow${b.loop ? " is-loop" : ""}">
+      <ol class="pm-flow${b.loop ? " is-loop" : ""}${b.go ? " is-auto" : ""}">
         ${b.items
           .map(
             (s, k) => `${k ? `<li class="pm-flow__arrow t-${b.items[k - 1].tone}" aria-hidden="true"><i></i></li>` : ""}
@@ -146,6 +146,47 @@
           )
           .join("")}
       </ol>`;
+
+  /* 流程輪播：進入該頁後每項背景色塊依序亮起（每項停 2 秒、循環）；
+     滑鼠移到某一項就停在該項，移開後從該項繼續輪播；離開該頁即清除 */
+  (function flowAuto() {
+    const STEP = 2000, FIRST = 1200;
+    const setOn = (f, k) => {
+      f._on = k;
+      f.querySelectorAll(".pm-flow__item").forEach((it, i) => it.classList.toggle("is-on", i === k));
+    };
+    setInterval(() => {
+      const now = performance.now();
+      document.querySelectorAll(".pm-flow.is-auto").forEach((f) => {
+        if (!f.closest(".slide.is-active")) {
+          if (f._on != null) { setOn(f, -1); f._on = null; f._hold = false; }
+          return;
+        }
+        if (f._hold) return;
+        if (f._on == null) { f._on = -1; f._next = now + FIRST; }
+        if (now >= f._next) {
+          const n = f.querySelectorAll(".pm-flow__item").length;
+          setOn(f, (f._on + 1) % n);
+          f._next = now + STEP;
+        }
+      });
+    }, 100);
+    document.addEventListener("mouseover", (e) => {
+      const it = e.target.closest && e.target.closest(".pm-flow.is-auto .pm-flow__item");
+      if (!it) return;
+      const f = it.parentElement;
+      f._hold = true;
+      setOn(f, [...f.querySelectorAll(".pm-flow__item")].indexOf(it));
+    });
+    document.addEventListener("mouseout", (e) => {
+      const f = e.target.closest && e.target.closest(".pm-flow.is-auto");
+      if (!f || !f._hold) return;
+      const to = e.relatedTarget;
+      if (to && to.closest && to.closest(".pm-flow__item") && f.contains(to)) return;
+      f._hold = false;
+      f._next = performance.now() + STEP;
+    });
+  })();
 
   /* 關稅堆疊長條 */
   B.tariff = (b) => `
