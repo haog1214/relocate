@@ -392,3 +392,38 @@
 .pm .pm-mate { transition: translate 0.35s cubic-bezier(.2,.8,.2,1), box-shadow 0.35s; }
 .pm .pm-mate:hover { transform: none; translate: 0 -4px; }
 .is-mobile .pm .pm-mates { margin-top: 0; }
+
+/* ---------- 工作分工：人像（半身，在最上層，頭部超出卡片上緣） ---------- */
+.pm .pm-mates__grid { row-gap: 26px; }
+.pm .pm-mate { overflow: visible; gap: 12px; padding-bottom: 18px; }
+.pm .pm-mate::after { content: none; }
+.pm .pm-mate__bg { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
+.pm .pm-mate__bg::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 90px; background: linear-gradient(180deg, transparent, var(--soft)); opacity: 0.55; }
+.pm .pm-mate.has-photo .pm-mate__head { min-height: 112px; align-items: flex-start; padding-right: 104px; }
+.pm .pm-mate__photo { position: absolute; z-index: 5; right: -8px; top: -52px; height: 182px; width: auto; max-width: 136px; object-fit: contain; object-position: bottom right; pointer-events: none;
+  filter: drop-shadow(0 14px 16px rgba(16, 46, 110, 0.22));
+  -webkit-mask-image: linear-gradient(180deg, #000 80%, transparent 100%); mask-image: linear-gradient(180deg, #000 80%, transparent 100%); }
+.pm .pm-mate.has-photo .pm-mate__refs { gap: 6px; padding-top: 12px; }
+.pm .pm-mate.has-photo .pm-ref { height: 32px; font-size: 14.5px; }
+.pm .pm-mate.has-photo .pm-ref b { height: 24px; font-size: 11.5px; }
+
+.is-mobile .pm .pm-mates__grid { gap: 34px; padding-top: 26px; }
+.is-mobile .pm .pm-mate.has-photo .pm-mate__head { min-height: 74px; padding-right: 92px; }
+.is-mobile .pm .pm-mate__photo { right: 4px; top: -30px; height: 122px; max-width: 96px; }
+.is-mobile .pm .pm-mate.has-photo .pm-ref { height: 28px; font-size: 12px; }
+.is-mobile .pm .pm-mate.has-photo .pm-ref b { height: 20px; font-size: 10px; }
+/* 人像放大：說明列移到副標題右側，卡片區留出頭部空間 */
+.pm .pm-mates { position: relative; margin-top: 24px; gap: 0; }
+.pm .pm-mates__legend { position: absolute; right: 0; top: -102px; }
+.pm .pm-mates__grid { row-gap: 50px; }
+.pm .pm-mate.has-photo .pm-mate__head { min-height: 104px; padding-right: 112px; }
+.pm .pm-mate__photo { right: -14px; top: -64px; height: 200px; max-width: 150px; }
+.is-mobile .pm .pm-mates { margin-top: 0; gap: 10px; }
+.is-mobile .pm .pm-mates__legend { position: static; }
+.is-mobile .pm .pm-mate__photo { right: 2px; top: -34px; height: 128px; max-width: 100px; }
+.pm .pm-mates__grid { row-gap: 46px; }
+.pm .pm-mate.has-photo .pm-ref { height: 30px; }
+.pm .pm-mate.has-photo .pm-ref b { height: 22px; }
+.is-mobile .pm .pm-mates__grid { row-gap: 34px; }
+.is-mobile .pm .pm-mate.has-photo .pm-ref { height: 28px; }
+.is-mobile .pm .pm-mate.has-photo .pm-ref b { height: 20px; }

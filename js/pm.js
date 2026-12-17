@@ -91,9 +91,12 @@
           .map(([who, unit, refs]) => {
             const names = who.split("／");
             const units = [].concat(unit);
+            const photo = (o.photos || {})[names[0]];
             return `
-          <article class="pm-mate t-${toneOf[who]} pmx" aria-label="${esc(names.join("、"))}：${esc(units.join("、"))}">
-            <i class="pm-mate__bubble" aria-hidden="true"></i><i class="pm-mate__mark" aria-hidden="true">${esc(names[0].charAt(0))}</i>
+          <article class="pm-mate t-${toneOf[who]}${photo ? " has-photo" : ""} pmx" aria-label="${esc(names.join("、"))}：${esc(units.join("、"))}">
+            <i class="pm-mate__bg" aria-hidden="true"><i class="pm-mate__bubble"></i><i class="pm-mate__mark">${esc(names[0].charAt(0))}</i></i>${
+              photo ? `<img class="pm-mate__photo" src="assets/team/${photo}.webp" alt="" aria-hidden="true" decoding="async">` : ""
+            }
             <header class="pm-mate__head">
               <span class="pm-mate__id"><b class="pm-mate__name">${names.map((n) => `<span>${esc(n)}</span>`).join("")}</b>${units.map((u) => `<span class="pm-mate__unit">${esc(u)}</span>`).join("")}</span>
             </header>
@@ -697,6 +700,7 @@
 
     // 工作分工卡：對應頁面依序滑入
     if (pm.querySelector(".pm-mate")) {
+      tl.from($$(".pm-mate__photo", pm), { y: 46, opacity: 0, duration: 0.9, ease: E, stagger: 0.05 }, 0.5);
       tl.from($$(".pm-mate .pm-ref", pm), { x: -14, opacity: 0, duration: 0.45, ease: E, stagger: 0.025 }, 0.75);
     }
 
