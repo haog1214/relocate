@@ -543,3 +543,24 @@
 .pm .pm-tr:nth-child(odd):not(.pm-tr--head) { background: rgba(236, 241, 249, 0.45); }
 .is-mobile .pm-flow__item { background: var(--glass); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); border-color: var(--glass-edge); }
 .is-mobile .pm .proc__item { background: linear-gradient(100deg, color-mix(in srgb, var(--soft) 70%, transparent), var(--glass) 70%); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
+
+/* =========================================================
+   霧面磨砂（補齊）：方格、備註、對照條、輸出標籤、流程框等
+   保留各自色調，但改為 60% 不透明＋背景模糊
+   ========================================================= */
+.pm .quad__cell, .pm .pm-dots, .pm .lanes__mid, .pm .pm-out, .pm .gantt__months span {
+  background: var(--glass);
+}
+.pm .quad__cell.is-hot, .pm .pm-nodo, .pm .alerts {
+  background: linear-gradient(160deg, color-mix(in srgb, var(--s-r) 60%, transparent), var(--glass));
+}
+.pm .pm-note, .pm .pm-pair, .pm .lanes__res, .pm .pm-flow__box {
+  background: linear-gradient(120deg, color-mix(in srgb, var(--soft) 60%, transparent), var(--glass));
+}
+.pm .pm-card__body { background: linear-gradient(180deg, color-mix(in srgb, var(--soft) 45%, transparent) 0%, transparent 160px); }
+.pm .quad__cell, .pm .pm-dots, .pm .lanes__mid, .pm .pm-out, .pm .pm-nodo, .pm .alerts,
+.pm .pm-note, .pm .pm-pair, .pm .lanes__res, .pm .pm-flow__box {
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+}
+.pm .quad__cell, .pm .pm-dots, .pm .lanes__mid, .pm .pm-out { border: 1px solid var(--glass-edge); }
+.pm .quad__cell, .pm .pm-dots, .pm .lanes__mid { box-shadow: var(--dv-shadow); }
