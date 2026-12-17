@@ -485,3 +485,36 @@
 .is-mobile .pm .proc__label span { white-space: normal; }
 .is-mobile .pm .proc__item { flex-direction: row; justify-content: flex-start; min-height: 0; }
 .is-mobile .pm .proc__pillar { left: auto; bottom: auto; }
+
+/* ---------- 品質關卡路線：白卡＋折頁陰影＋V 形箭頭＋波浪道路 ---------- */
+.pm .route { position: relative; height: 100%; min-height: 0; }
+.pm .route__road { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; z-index: 0; }
+.pm .route__glow { fill: none; stroke-width: 70; opacity: 0.35; }
+.pm .route__lane { fill: none; stroke-width: 46; stroke-linecap: round; }
+.pm .route__dash { fill: none; stroke: rgba(255, 255, 255, 0.95); stroke-width: 2.5; stroke-dasharray: 12 12; }
+.pm .route__cards { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 26px; height: 64%; margin: 0; padding: 0; list-style: none; }
+.pm .route__card { position: relative; display: flex; flex-direction: column; gap: 18px; padding: 30px 30px 24px 34px; border-radius: 24px;
+  background: rgba(255, 255, 255, 0.84); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  box-shadow: inset 16px 0 22px -18px rgba(16, 46, 110, 0.28), var(--dv-shadow); }
+.pm .route__h { margin: 0; font-size: 31px; line-height: 1.25; letter-spacing: 0.06em; color: var(--tone); }
+.pm .route__list { flex: 1; display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.pm .route__list li { position: relative; padding-left: 20px; font-size: 21px; font-weight: 700; color: var(--c-ink); line-height: 1.4; }
+.pm .route__list li::before { content: ""; position: absolute; left: 0; top: 0.55em; width: 9px; height: 9px; border-radius: 50%; background: var(--grad); }
+.pm .route__step { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; letter-spacing: 0.16em; color: #6B7A93; }
+.pm .route__step b { font-size: 18px; font-weight: 400; color: var(--tone); }
+.pm .route__chev { position: absolute; left: -26px; top: 50%; width: 30px; height: 46px; margin-top: -23px; background: var(--grad);
+  clip-path: polygon(0 0, 42% 0, 100% 50%, 42% 100%, 0 100%, 58% 50%); filter: drop-shadow(0 6px 8px rgba(16, 46, 110, 0.25)); }
+.pm .route__card.is-goal { background: var(--grad); box-shadow: 0 30px 60px -30px var(--tone); }
+.pm .route__card.is-goal .route__h, .pm .route__card.is-goal .route__list li, .pm .route__card.is-goal .route__step, .pm .route__card.is-goal .route__step b { color: #fff; }
+.pm .route__card.is-goal .route__list li::before { background: #fff; }
+
+.is-mobile .pm .route { height: auto; }
+.is-mobile .pm .route__road { display: none; }
+.is-mobile .pm .route__cards { height: auto; grid-template-columns: 1fr; gap: 22px; }
+.is-mobile .pm .route__card { gap: 8px; padding: 14px 16px; border-radius: 16px; }
+.is-mobile .pm .route__h { font-size: 17px; }
+.is-mobile .pm .route__list { flex-direction: row; flex-wrap: wrap; gap: 4px 14px; }
+.is-mobile .pm .route__list li { font-size: 13px; padding-left: 12px; }
+.is-mobile .pm .route__list li::before { width: 6px; height: 6px; }
+.is-mobile .pm .route__step { font-size: 10px; }
+.is-mobile .pm .route__chev { left: 50%; top: -20px; width: 22px; height: 16px; margin: 0 0 0 -11px; clip-path: polygon(0 0, 50% 58%, 100% 0, 100% 42%, 50% 100%, 0 42%); }

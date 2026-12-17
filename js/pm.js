@@ -364,18 +364,44 @@
   };
 
   /* 品質關卡：四段卡片＋箭頭 */
-  B.stages = (b) => `
-      <div class="stages">
-        ${b.items
+  /* 關卡路線：一排白卡（左緣折頁陰影＋卡間 V 形箭頭），後方一條波浪道路與行駛中的小貨車；最後一關整張上色 */
+  B.stages = (b) => {
+    const n = b.items.length;
+    const road = "M -40 470 C 140 470, 180 318, 360 318 S 560 560, 760 560 S 1000 330, 1160 352 S 1350 470, 1460 450";
+    return `
+      <div class="route">
+        <svg class="route__road" viewBox="0 0 1400 605" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="route-g" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#4C7BEA"/><stop offset="0.36" stop-color="#3CCBBE"/><stop offset="0.68" stop-color="#F6B26B"/><stop offset="1" stop-color="#F08A7E"/>
+            </linearGradient>
+            <filter id="route-blur" x="-5%" y="-30%" width="110%" height="160%"><feGaussianBlur stdDeviation="16"/></filter>
+          </defs>
+          <path class="route__glow" d="${road}" stroke="url(#route-g)" filter="url(#route-blur)"/>
+          <path class="route__lane" d="${road}" stroke="url(#route-g)" pathLength="1"/>
+          <path class="route__dash" d="${road}"/>
+          <g class="route__truck">
+            <animateMotion dur="11s" repeatCount="indefinite" rotate="auto" path="${road}"/>
+            <rect x="-17" y="-9" width="24" height="18" rx="3" fill="#0A3161"/>
+            <rect x="8" y="-8" width="10" height="16" rx="3" fill="#2D5BD8"/>
+            <rect x="12" y="-6" width="4" height="12" rx="1.5" fill="#BFE0FF"/>
+            <circle cx="-10" cy="-10" r="3" fill="#1B2433"/><circle cx="-10" cy="10" r="3" fill="#1B2433"/>
+            <circle cx="12" cy="-10" r="3" fill="#1B2433"/><circle cx="12" cy="10" r="3" fill="#1B2433"/>
+          </g>
+        </svg>
+        <ol class="route__cards">${b.items
           .map(
-            (s, k) => `${k ? `<span class="stages__arrow t-${b.items[k - 1].tone}" aria-hidden="true">→</span>` : ""}
-        <section class="stage t-${s.tone} pmx">
-          <h3 class="bg-${s.tone}">${esc(s.h)}</h3>
-          <ul>${s.list.map((t) => `<li class="pm-li">${esc(t)}</li>`).join("")}</ul>
-        </section>`
+            (s, k) => `
+          <li class="route__card t-${s.tone}${k === n - 1 ? " is-goal" : ""} pmx">
+            ${k ? `<i class="route__chev" aria-hidden="true"></i>` : ""}
+            <h3 class="route__h">${esc(s.h)}</h3>
+            <ul class="route__list">${s.list.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
+            <span class="route__step num">STEP ${pad2(k + 1)} <b aria-hidden="true">+</b></span>
+          </li>`
           )
-          .join("")}
+          .join("")}</ol>
       </div>`;
+  };
 
   /* 權力／利益方格 */
   B.quad = (b) => `
@@ -768,6 +794,13 @@
       tl.fromTo($$(".pm-tr__glow", t), { opacity: 0.9 }, { opacity: 0, duration: 0.7, ease: "power2.out", stagger: 0.05 }, at + 0.3);
       tl.from($$(".pm-ref", t), { scale: 0.6, opacity: 0, duration: 0.5, ease: pop, stagger: 0.04 }, at + 0.5);
     });
+
+    // 關卡路線：道路由左往右畫出 → 卡間箭頭彈出
+    if (pm.querySelector(".route__lane")) {
+      tl.fromTo($$(".route__lane, .route__glow", pm), { strokeDasharray: "0 1", opacity: 0 }, { strokeDasharray: "1 0", opacity: 1, duration: 1.6, ease: "power2.inOut" }, 0.3);
+      tl.from($$(".route__dash, .route__truck", pm), { opacity: 0, duration: 0.6 }, 1.6);
+      tl.from($$(".route__chev", pm), { scale: 0, opacity: 0, duration: 0.5, ease: pop, stagger: 0.12 }, 0.9);
+    }
 
     // 流程階梯：光帶由左往右展開 → 光柱升起 → 光環擴散
     if (pm.querySelector(".proc__band")) {
