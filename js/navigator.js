@@ -18,24 +18,59 @@
   let cur = 0;
   let busy = false;
 
-  /* ---------- 團隊影片頁（clip）：進入就從頭自動播放（有聲音；瀏覽器不允許時改靜音播放），離開就暫停 ---------- */
-  let clipTimer = 0;
-  function media(n) {
-    clearTimeout(clipTimer);
-    slideEls.forEach((el, i) => {
-      const v = el.querySelector("video.clip");
-      if (v && i !== n) v.pause();
+  /* ---------- 團隊影片頁（clip）：進入就從頭自動播放、有聲音；離開就暫停 ----------
+     瀏覽器規定：使用者在網頁上點過或按過鍵之前，不允許自動播放聲音（只用滾輪捲動不算）。因此：
+     1. 在第一次點擊／按鍵時先「解鎖」影片聲音（播放後立刻暫停，不會出聲），之後換到影片頁就能直接帶聲音播放
+     2. 換頁當下立即呼叫播放（不延遲），仍在使用者按鍵的動作內，瀏覽器會放行聲音
+     3. 萬一仍被擋（例如一開網頁就直接進到影片頁），先靜音播放；下一次點擊或按「下一頁」改為從頭以有聲重播，再下一次才換頁 */
+  const clips = () => slideEls.map((el) => el.querySelector("video.clip")).filter(Boolean);
+  let unlocked = false;
+  function unlockClips(e) {
+    if (unlocked || !e.isTrusted) return;
+    unlocked = true;
+    clips().forEach((v) => {
+      if (!v.paused) return; // 正在播的不動
+      v.muted = false;
+      const p = v.play();
+      v.pause();
+      if (p && p.catch) p.catch(() => {});
     });
+  }
+  ["pointerdown", "keydown", "touchend"].forEach((t) => window.addEventListener(t, unlockClips, { capture: true, passive: true }));
+
+  function playWithSound(v) {
+    v.muted = false;
+    v.dataset.needSound = "";
+    const p = v.play();
+    if (p && p.catch) p.catch(() => {
+      v.muted = true;            // 被擋：先靜音播放，等下一次點擊補上聲音
+      v.dataset.needSound = "1";
+      v.play().catch(() => {});
+    });
+  }
+  function media(n) {
+    clips().forEach((v) => { if (v.closest("[data-index]") !== slideEls[n]) v.pause(); });
     const v = slideEls[n] && slideEls[n].querySelector("video.clip");
     if (!v) return;
-    v.pause();
     v.currentTime = 0;
-    v.muted = false;
-    clipTimer = setTimeout(() => {
-      const p = v.play();
-      if (p && p.catch) p.catch(() => { v.muted = true; v.play().catch(() => {}); });
-    }, 350);
+    playWithSound(v);
   }
+  // 影片被靜音播放時：這一次的點擊／下一頁鍵改成「有聲從頭重播」，不換頁
+  function soundFirst(e) {
+    if (!e.isTrusted) return;
+    const v = slideEls[cur] && slideEls[cur].querySelector("video.clip");
+    if (!v || v.dataset.needSound !== "1") return;
+    if (e.type === "keydown" && ![" ", "Enter", "ArrowRight", "ArrowDown", "PageDown"].includes(e.key)) return;
+    if (e.type === "click" && e.target.closest && e.target.closest("#sidebar, .search, .pg-nav, .m-pager__prev")) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    v.dataset.needSound = "";
+    v.muted = false;
+    v.currentTime = 0;
+    v.play().catch(() => {});
+  }
+  window.addEventListener("keydown", soundFirst, true);
+  window.addEventListener("click", soundFirst, true);
 
   const chapterOf = (i) => (i === 0 ? -1 : D.slides[i].ch);
 
