@@ -382,3 +382,21 @@ html:not(.is-mobile) .tab__dots { display: none; }
 .slide--chapter .pg-nav__dot.is-seen { background: #fff; }
 .slide--chapter .pg-nav__dot.is-here { background: var(--c-red); border-color: var(--c-red); }
 .is-mobile .pg-nav { display: none; }
+
+/* ================= 團隊影片頁（clip：簡報大綱 P.02 之後） ================= */
+.slide--clip { background: #050d1c; }
+.slide--clip .clip {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;          /* 填滿內容區（左右各裁約 140px，畫面主體不受影響） */
+  display: block;
+  pointer-events: none;       /* 點擊交給頁面：簡報筆點一下照樣換下一頁 */
+}
+/* 任何瀏覽器的播放按鈕、控制列都不顯示 */
+.slide--clip .clip::-webkit-media-controls,
+.slide--clip .clip::-webkit-media-controls-panel,
+.slide--clip .clip::-webkit-media-controls-start-playback-button,
+.slide--clip .clip::-webkit-media-controls-overlay-play-button { display: none !important; -webkit-appearance: none; opacity: 0; }
+.is-mobile .slide--clip .clip { object-fit: contain; }

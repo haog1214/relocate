@@ -222,6 +222,13 @@
       ${pgNav(s, i)}`;
   }
 
+  /* 團隊影片頁（clip）：滿版、進入即自動播放，不顯示控制列、播放按鈕與右上角頁面點；播放／暫停由 navigator.js 的 media() 控制 */
+  function clipSlide(s, i) {
+    return `
+      <video class="clip" src="${esc(s.src)}" preload="auto" playsinline webkit-playsinline disablepictureinpicture disableremoteplayback controlslist="nodownload nofullscreen noremoteplayback" aria-label="${esc(s.title)}"></video>
+      <h2 class="sr-only">${esc(s.title)}</h2>`;
+  }
+
   /* 介紹影片頁：滿版、不放文字；點畫面播放／再點暫停，不用瀏覽器內建控制列（電腦版 16:9、手機版 9:16）
      兩支都 preload="none"，只下載實際播放的那一支；播放邏輯見 js/navigator.js */
   function videoSlide(s, i) {
@@ -258,7 +265,8 @@
     const ch = D.chapters[s.ch];
     const d = (window.PM || {})[s.p] || {};
     const dark = d.kind === "overview";
-    const pages = D.slides.map((x, p) => (x.ch === s.ch && p > 0 ? p : -1)).filter((p) => p >= 0);
+    // 「01 / 04」只算內容頁，影片頁不佔編號
+    const pages = D.slides.map((x, p) => (x.ch === s.ch && p > 0 && x.type === "pm" ? p : -1)).filter((p) => p >= 0);
     const ctx = {
       intro: !!ch.intro,
       step: pages.indexOf(i) + 1,
@@ -292,6 +300,7 @@
         s.type === "chapter" ? chapterSlide(s, i)
         : s.type === "end" ? endSlide(s, i)
         : s.type === "video" ? videoSlide(s, i)
+        : s.type === "clip" ? clipSlide(s, i)
         : s.type === "pm" ? pmSlide(s, i)
         : contentSlide(s, i);
       frag.appendChild(el);

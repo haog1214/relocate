@@ -18,6 +18,25 @@
   let cur = 0;
   let busy = false;
 
+  /* ---------- 團隊影片頁（clip）：進入就從頭自動播放（有聲音；瀏覽器不允許時改靜音播放），離開就暫停 ---------- */
+  let clipTimer = 0;
+  function media(n) {
+    clearTimeout(clipTimer);
+    slideEls.forEach((el, i) => {
+      const v = el.querySelector("video.clip");
+      if (v && i !== n) v.pause();
+    });
+    const v = slideEls[n] && slideEls[n].querySelector("video.clip");
+    if (!v) return;
+    v.pause();
+    v.currentTime = 0;
+    v.muted = false;
+    clipTimer = setTimeout(() => {
+      const p = v.play();
+      if (p && p.catch) p.catch(() => { v.muted = true; v.play().catch(() => {}); });
+    }, 350);
+  }
+
   const chapterOf = (i) => (i === 0 ? -1 : D.slides[i].ch);
 
   function announce(i) {
@@ -45,6 +64,7 @@
     if (Motion.RM) lock = 0.35;
 
     if (n > 0) Sidebar.update(n);
+    media(n);
     history.replaceState(null, "", `#/${n + 1}`);
     announce(n);
     syncPager();
@@ -73,6 +93,7 @@
       Sidebar.update(n, true);
       Motion.enter(slideEls[n]);
     }
+    media(n);
     announce(n);
     syncPager();
   }

@@ -102,7 +102,7 @@
 
     // 目前頁籤的底色跟右側頁面一致：深藍頁（章節開場、專案概要）用深色，其他內容頁用白色
     const sl = D.slides[index];
-    const dark = sl.type === "chapter" || (sl.type === "pm" && (window.PM || {})[sl.p]?.kind === "overview");
+    const dark = sl.type === "chapter" || sl.type === "clip" || (sl.type === "pm" && (window.PM || {})[sl.p]?.kind === "overview");
     const tone = dark ? "dark" : "light";
     const setCurrent = () => {
       items.forEach((it, k) => {
