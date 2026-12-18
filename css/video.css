@@ -43,9 +43,42 @@
 .vid.is-playing .vid__play { display: none; }
 .vid video { cursor: pointer; outline: none; }
 
-/* 進度線：貼在畫面最底部 */
-.vid__bar { position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: rgba(255, 255, 255, 0.12); pointer-events: none; }
-.vid__bar i { display: block; width: 0; height: 100%; background: var(--c-red); }
+/* 進度線：貼在畫面最底部，可點擊或拖拉跳轉（感應區 28px 高，線本身 6px，滑過或拖拉時加粗並出現圓點） */
+.vid__bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 28px;
+  display: flex;
+  align-items: flex-end;
+  cursor: pointer;
+  touch-action: none;
+  outline: none;
+}
+.vid__track { position: relative; flex: 1; height: 6px; background: rgba(255, 255, 255, 0.16); transition: height 0.15s; }
+.vid__track i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--c-red); }
+.vid__track b {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  border-radius: 50%;
+  background: var(--c-white);
+  box-shadow: 0 0 0 4px var(--c-red);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.vid__bar:hover .vid__track,
+.vid__bar:focus-visible .vid__track,
+.vid.is-scrubbing .vid__track { height: 10px; }
+.vid__bar:hover .vid__track b,
+.vid__bar:focus-visible .vid__track b,
+.vid.is-scrubbing .vid__track b { opacity: 1; }
+.is-mobile .vid__bar { height: 32px; }
+.is-mobile .vid__track b { opacity: 1; width: 14px; height: 14px; margin: -7px 0 0 -7px; box-shadow: 0 0 0 3px var(--c-red); }
 
 /* ---------- 手機版：9:16，底部留給換頁按鈕 ---------- */
 .is-mobile .vid { bottom: 96px; }

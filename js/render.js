@@ -236,7 +236,7 @@
         <button type="button" class="vid__play" aria-label="播放介紹影片">
           <span class="vid__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span>
         </button>
-        <div class="vid__bar" aria-hidden="true"><i></i></div>
+        <div class="vid__bar" role="slider" tabindex="0" aria-label="影片進度（可拖拉）" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="vid__track"><i></i><b></b></span></div>
       </div>`;
   }
 

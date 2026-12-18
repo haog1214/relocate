@@ -99,16 +99,50 @@
 
   Sidebar.build((n) => go(n));
 
-  // 介紹影片：點畫面播放、播放中再點暫停（不顯示瀏覽器內建控制列，底部只有細進度線）
+  // 介紹影片：點畫面播放、播放中再點暫停（不顯示瀏覽器內建控制列）；底部進度線可點擊或拖拉跳轉
   const shownVideo = (wrap) => [...wrap.querySelectorAll("video")].find((x) => getComputedStyle(x).display !== "none");
   const toggleVideo = (v) => (v.paused || v.ended ? v.play() : v.pause());
+  const VID_LEN = 91; // 影片長度（秒）：尚未載入時拖拉也能先換算位置
+  const vidLen = (v) => (Number.isFinite(v.duration) && v.duration > 0 ? v.duration : VID_LEN);
+  function paintBar(wrap, p) {
+    const bar = wrap.querySelector(".vid__bar");
+    bar.querySelector("i").style.width = `${p * 100}%`;
+    bar.querySelector("b").style.left = `${p * 100}%`;
+    bar.setAttribute("aria-valuenow", Math.round(p * 100));
+  }
   document.querySelectorAll(".vid video").forEach((v) => {
     const wrap = v.closest(".vid");
-    const bar = wrap.querySelector(".vid__bar i");
     v.tabIndex = 0;
     v.addEventListener("play", () => wrap.classList.add("is-playing"));
     v.addEventListener("pause", () => wrap.classList.remove("is-playing"));
-    v.addEventListener("timeupdate", () => { if (v.duration) bar.style.width = `${(v.currentTime / v.duration) * 100}%`; });
+    v.addEventListener("timeupdate", () => { if (!wrap.classList.contains("is-scrubbing")) paintBar(wrap, v.currentTime / vidLen(v)); });
+  });
+  document.querySelectorAll(".vid__bar").forEach((bar) => {
+    const wrap = bar.closest(".vid");
+    const seekAt = (x) => {
+      const r = bar.getBoundingClientRect();
+      const p = Math.min(1, Math.max(0, (x - r.left) / r.width));
+      const v = shownVideo(wrap);
+      if (!v) return;
+      paintBar(wrap, p);
+      v.currentTime = p * vidLen(v);
+    };
+    bar.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      bar.setPointerCapture(e.pointerId);
+      wrap.classList.add("is-scrubbing");
+      seekAt(e.clientX);
+    });
+    bar.addEventListener("pointermove", (e) => { if (wrap.classList.contains("is-scrubbing")) seekAt(e.clientX); });
+    const end = (e) => {
+      if (!wrap.classList.contains("is-scrubbing")) return;
+      wrap.classList.remove("is-scrubbing");
+      if (bar.hasPointerCapture(e.pointerId)) bar.releasePointerCapture(e.pointerId);
+    };
+    bar.addEventListener("pointerup", end);
+    bar.addEventListener("pointercancel", end);
+    bar.addEventListener("click", (e) => e.stopPropagation()); // 不觸發「點空白處下一頁」
   });
   document.addEventListener("click", (e) => {
     const t = e.target.closest(".vid__play, .vid video");
@@ -133,7 +167,7 @@
     if (Stage.mobile || e.button !== 0 || Sidebar.isOpen()) return;
     if (Math.hypot(e.clientX - downX, e.clientY - downY) > 6) return;
     if (String(window.getSelection() || "").trim()) return;
-    if (e.target.closest("a, button, input, textarea, select, label, video, [data-go], [data-jump], .is-link, [role='button'], #sidebar, .pg-nav, .m-pager")) return;
+    if (e.target.closest("a, button, input, textarea, select, label, video, .vid__bar, [data-go], [data-jump], .is-link, [role='button'], #sidebar, .pg-nav, .m-pager")) return;
     next();
   });
   // 簡報大綱的議程列：鍵盤 Enter 也能前往
@@ -204,8 +238,9 @@
   /* ---------- 鍵盤 ---------- */
   window.addEventListener("keydown", (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
-    // 焦點在影片上時：空白鍵＝播放／暫停，左右鍵＝倒退／快轉 5 秒（不換頁）
-    const fv = e.target.closest && e.target.closest(".vid video");
+    // 焦點在影片或進度線上時：空白鍵＝播放／暫停，左右鍵＝倒退／快轉 5 秒（不換頁）
+    const fw = e.target.closest && e.target.closest(".vid video, .vid__bar");
+    const fv = fw && shownVideo(fw.closest(".vid"));
     if (fv && [" ", "ArrowLeft", "ArrowRight"].includes(e.key)) {
       e.preventDefault();
       if (e.key === " ") fv.paused || fv.ended ? fv.play() : fv.pause();
