@@ -588,3 +588,7 @@
 .pm .quad__cell.is-hot, .pm .pm-nodo, .pm .alerts, .pm .pm-note, .pm .pm-pair, .pm .lanes__res, .pm .pm-flow__box { box-shadow: var(--glass-rim); }
 .pm .pm-tr:nth-child(odd):not(.pm-tr--head) { background: rgba(236, 241, 249, 0.35); }
 .is-mobile .pm-flow__item { background: var(--glass-fill); box-shadow: var(--glass-rim), var(--dv-shadow); }
+
+/* ---------- 縱軸標籤：取消 180° 旋轉（原本字會倒過來），改為正立直書 ---------- */
+.pm .quad__y, .pm .mx__y { transform: none; writing-mode: vertical-rl; text-orientation: upright; letter-spacing: 0.18em; display: flex; align-items: center; justify-content: center; }
+.pm .quad__y i, .pm .mx__y i { font-style: normal; margin-bottom: 6px; }

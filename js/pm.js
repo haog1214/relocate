@@ -403,10 +403,16 @@
       </div>`;
   };
 
+  /* 縱軸文字：直書、字正立；結尾的 ↑ 移到最上方 */
+  const vlabel = (t) => {
+    const m = String(t).match(/^(.*?)\s*↑$/);
+    return m ? `<i aria-hidden="true">↑</i>${esc(m[1])}` : esc(t);
+  };
+
   /* 權力／利益方格 */
   B.quad = (b) => `
       <div class="quad">
-        <span class="quad__y">${esc(b.y)}</span>
+        <span class="quad__y" aria-label="${esc(b.y)}">${vlabel(b.y)}</span>
         <div class="quad__grid">
           ${b.cells
             .map(
@@ -433,7 +439,7 @@
     }
     return `
       <div class="mx">
-        <span class="mx__y">${esc(b.yLabel)}</span>
+        <span class="mx__y" aria-label="${esc(b.yLabel)}">${vlabel(b.yLabel)}</span>
         <div class="mx__yt num" aria-hidden="true">${[5, 4, 3, 2, 1].map((n) => `<span>${n}</span>`).join("")}</div>
         <div class="mx__grid">${cells}</div>
         <div class="mx__xt num" aria-hidden="true">${[1, 2, 3, 4, 5].map((n) => `<span>${n}</span>`).join("")}</div>
