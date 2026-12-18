@@ -271,7 +271,7 @@
       intro: !!ch.intro,
       step: pages.indexOf(i) + 1,
       total: pages.length,
-      jump: (k) => D.slides.findIndex((x) => x.ch === k), // 第 k 章的第一頁
+      jump: (k) => D.slides.findIndex((x) => x.ch === k && x.type !== "clip"), // 第 k 章的第一頁
       page: pageOf, // 原簡報頁碼 → 網頁頁碼
     };
     return `

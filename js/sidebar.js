@@ -35,7 +35,7 @@
           .map(
             (c, k) => `
           <li class="tab${c.intro ? " tab--intro" : ""}" data-ch="${k}">
-            <button class="tab__btn" data-jump="${pagesOf[k][0]}" aria-label="${c.intro ? c.zh : `第 ${c.no} 單元：${c.zh}`}">
+            <button class="tab__btn" data-jump="${pagesOf[k].find((p) => D.slides[p].type !== "clip") ?? pagesOf[k][0]}" aria-label="${c.intro ? c.zh : `第 ${c.no} 單元：${c.zh}`}">
               <span class="tab__ring" aria-hidden="true"></span>
               <span class="tab__name">${c.zh}</span>
               <span class="tab__no">${c.intro ? "OUTLINE" : c.no}</span>
