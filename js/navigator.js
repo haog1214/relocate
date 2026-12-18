@@ -34,6 +34,7 @@
     const toEl = slideEls[n];
     const dir = n > from ? 1 : -1;
     cur = n;
+    fromEl.querySelectorAll("video").forEach((v) => v.pause()); // 離開影片頁時暫停
 
     // lock：轉場本身需要的秒數（不含進場動畫）
     let lock;
@@ -112,7 +113,7 @@
     if (Stage.mobile || e.button !== 0 || Sidebar.isOpen()) return;
     if (Math.hypot(e.clientX - downX, e.clientY - downY) > 6) return;
     if (String(window.getSelection() || "").trim()) return;
-    if (e.target.closest("a, button, input, textarea, select, label, [data-go], [data-jump], .is-link, [role='button'], #sidebar, .pg-nav, .m-pager")) return;
+    if (e.target.closest("a, button, input, textarea, select, label, video, [data-go], [data-jump], .is-link, [role='button'], #sidebar, .pg-nav, .m-pager")) return;
     next();
   });
   // 簡報大綱的議程列：鍵盤 Enter 也能前往
@@ -183,6 +184,8 @@
   /* ---------- 鍵盤 ---------- */
   window.addEventListener("keydown", (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
+    // 焦點在影片上時，空白鍵與方向鍵交給影片（播放／暫停、快轉）
+    if (e.target.closest && e.target.closest("video") && [" ", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) return;
     switch (e.key) {
       case "ArrowDown":
       case "ArrowRight":

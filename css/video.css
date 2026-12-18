@@ -1,0 +1,57 @@
+/* =========================================================
+   video.css — 最後一頁：介紹影片
+   - 電腦版：顯示 16:9 影片，右側為影片資訊
+   - 手機版（.is-mobile）：改顯示 9:16 直式影片，置中
+   - 影片高度隨舞台高度縮放（--stage-h），不會超出畫面
+   ========================================================= */
+
+.vid {
+  position: absolute;
+  left: var(--pad-x);
+  top: 360px;
+  z-index: var(--z-content);
+  box-shadow: var(--dv-shadow, 0 30px 60px -36px rgba(16, 46, 110, 0.34));
+  background: var(--c-navy-deep);
+  line-height: 0;
+}
+.vid__el {
+  display: block;
+  height: min(600px, calc(var(--stage-h) - 440px));
+  aspect-ratio: 16 / 9;
+  background: var(--c-navy-deep);
+}
+.vid__el--9x16 { display: none; }
+
+.vid-meta {
+  position: absolute;
+  top: 420px;
+  left: calc(var(--pad-x) + min(600px, calc(var(--stage-h) - 440px)) * 16 / 9 + 56px);
+  right: 60px;
+  margin: 0;
+  z-index: var(--z-content);
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+.vid-meta div { border-top: 2px solid var(--c-navy); padding-top: 12px; }
+.vid-meta dt { color: var(--c-red); margin-bottom: 6px; }
+.vid-meta dd { margin: 0; font-size: 26px; font-weight: 700; line-height: 1.4; color: var(--c-ink); }
+.vid-meta dd.num { font-family: var(--f-num); font-size: 44px; color: var(--c-navy); }
+
+/* ---------- 手機版：9:16 直式影片 ---------- */
+.is-mobile .vid {
+  left: 0;
+  right: 0;
+  top: 150px;
+  width: fit-content;
+  margin: 0 auto;
+}
+.is-mobile .vid__el--16x9 { display: none; }
+.is-mobile .vid__el--9x16 {
+  display: block;
+  /* 扣掉：上方標題 150px、下方換頁按鈕約 96px */
+  height: min(720px, calc(var(--stage-h) - var(--bar-h) - 150px - 96px));
+  aspect-ratio: 9 / 16;
+}
+.is-mobile .vid-meta { display: none; }
+.is-mobile .slide--video .ghost-word { display: none; }
