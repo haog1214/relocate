@@ -222,29 +222,21 @@
       ${pgNav(s, i)}`;
   }
 
-  /* 最後一頁：介紹影片（電腦版 16:9、手機版 9:16；兩支都 preload="none"，只下載按下播放的那一支） */
+  /* 介紹影片頁：滿版、不放文字；點畫面任一處才開始播放（電腦版 16:9、手機版 9:16）
+     兩支都 preload="none"，只下載實際播放的那一支；播放邏輯見 js/navigator.js */
   function videoSlide(s, i) {
     const v = (k, label) => `
-        <video class="vid__el vid__el--${k}" controls playsinline preload="none"
+        <video class="vid__el vid__el--${k}" playsinline preload="none"
           poster="assets/video/poster-${k}.jpg" aria-label="RE:LOCATE 介紹影片（${label}）">
           <source src="assets/video/relocate-${k}.mp4" type="video/mp4">
         </video>`;
     return `
-      ${ghost("VIDEO")}
-      ${blobs(i, false)}
-      <header class="head vid-head">
-        <p class="t-label head__label fx">FIN.<span class="head__sep"></span>P.${pad(i + 1)}</p>
-        <h1 class="t-h1 split">${esc(s.en)}</h1>
-        <h2 class="t-h2 split">${esc(s.title)}</h2>
-      </header>
-      <div class="vid fx">${v("16x9", "16:9")}${v("9x16", "9:16 直式")}</div>
-      <dl class="vid-meta fx">
-        <div><dt class="t-label">RUNTIME</dt><dd class="num">01:31</dd></div>
-        <div><dt class="t-label">SCENES</dt><dd>17 個重點</dd></div>
-        <div><dt class="t-label">AUDIO</dt><dd>中文旁白＋字幕</dd></div>
-        <div><dt class="t-label">CONTENT</dt><dd>關稅衝擊 → 五大流程 → 5/16・7/10・8/1</dd></div>
-      </dl>
-      ${pgNav(s, i)}`;
+      <div class="vid">
+        ${v("16x9", "16:9")}${v("9x16", "9:16 直式")}
+        <button type="button" class="vid__play" aria-label="播放介紹影片">
+          <span class="vid__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span>
+        </button>
+      </div>`;
   }
 
   function contentSlide(s, i) {

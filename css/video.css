@@ -1,57 +1,51 @@
 /* =========================================================
-   video.css — 最後一頁：介紹影片
-   - 電腦版：顯示 16:9 影片，右側為影片資訊
-   - 手機版（.is-mobile）：改顯示 9:16 直式影片，置中
-   - 影片高度隨舞台高度縮放（--stage-h），不會超出畫面
+   video.css — 介紹影片頁（謝謝聆聽前一頁）
+   - 滿版、不放文字；影片完整顯示（contain），四周以深色填滿
+   - 電腦版顯示 16:9，手機版（.is-mobile）顯示 9:16
+   - 播放前：整個畫面是播放按鈕（點任一處開始播放）；播放後才出現控制列
    ========================================================= */
 
-.vid {
-  position: absolute;
-  left: var(--pad-x);
-  top: 360px;
-  z-index: var(--z-content);
-  box-shadow: var(--dv-shadow, 0 30px 60px -36px rgba(16, 46, 110, 0.34));
-  background: var(--c-navy-deep);
-  line-height: 0;
-}
+.slide--video { background: var(--c-ink); }
+
+.vid { position: absolute; inset: 0; z-index: var(--z-content); background: var(--c-ink); }
 .vid__el {
   display: block;
-  height: min(600px, calc(var(--stage-h) - 440px));
-  aspect-ratio: 16 / 9;
-  background: var(--c-navy-deep);
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: var(--c-ink);
 }
 .vid__el--9x16 { display: none; }
 
-.vid-meta {
+.vid__play {
   position: absolute;
-  top: 420px;
-  left: calc(var(--pad-x) + min(600px, calc(var(--stage-h) - 440px)) * 16 / 9 + 56px);
-  right: 60px;
-  margin: 0;
-  z-index: var(--z-content);
-  display: flex;
-  flex-direction: column;
-  gap: 28px;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
 }
-.vid-meta div { border-top: 2px solid var(--c-navy); padding-top: 12px; }
-.vid-meta dt { color: var(--c-red); margin-bottom: 6px; }
-.vid-meta dd { margin: 0; font-size: 26px; font-weight: 700; line-height: 1.4; color: var(--c-ink); }
-.vid-meta dd.num { font-family: var(--f-num); font-size: 44px; color: var(--c-navy); }
+.vid__icon {
+  display: grid;
+  place-items: center;
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  background: var(--c-red);
+  box-shadow: 0 0 0 14px rgba(179, 25, 66, 0.22), 0 24px 50px -16px rgba(0, 0, 0, 0.55);
+  transition: transform 0.25s var(--ease-page, ease), box-shadow 0.25s;
+}
+.vid__icon svg { width: 72px; height: 72px; margin-left: 10px; fill: var(--c-white); }
+.vid__play:hover .vid__icon,
+.vid__play:focus-visible .vid__icon { transform: scale(1.08); box-shadow: 0 0 0 22px rgba(179, 25, 66, 0.18), 0 24px 50px -16px rgba(0, 0, 0, 0.55); }
+.vid.is-playing .vid__play { display: none; }
 
-/* ---------- 手機版：9:16 直式影片 ---------- */
-.is-mobile .vid {
-  left: 0;
-  right: 0;
-  top: 150px;
-  width: fit-content;
-  margin: 0 auto;
-}
+/* ---------- 手機版：9:16，底部留給換頁按鈕 ---------- */
+.is-mobile .vid { bottom: 96px; }
+.is-mobile .slide--video { background: var(--c-ink); }
 .is-mobile .vid__el--16x9 { display: none; }
-.is-mobile .vid__el--9x16 {
-  display: block;
-  /* 扣掉：上方標題 150px、下方換頁按鈕約 96px */
-  height: min(720px, calc(var(--stage-h) - var(--bar-h) - 150px - 96px));
-  aspect-ratio: 9 / 16;
-}
-.is-mobile .vid-meta { display: none; }
-.is-mobile .slide--video .ghost-word { display: none; }
+.is-mobile .vid__el--9x16 { display: block; }
+.is-mobile .vid__icon { width: 84px; height: 84px; box-shadow: 0 0 0 8px rgba(179, 25, 66, 0.22), 0 14px 30px -10px rgba(0, 0, 0, 0.55); }
+.is-mobile .vid__icon svg { width: 38px; height: 38px; margin-left: 5px; }

@@ -7,7 +7,7 @@
      chapter（流程開場：原簡報第 4、8、24、28、34 頁；time 時間、q 核心問題、input 承接輸入、output 交付輸出、foot 本段輸出）
      pm（內容頁，p 為原簡報頁碼；p: "team" 為工作分工頁）
      end（謝謝聆聽：原簡報第 38 頁）
-     video（最後一頁：90 秒介紹影片；電腦版播 16:9、手機版播 9:16，檔案在 assets/video/）
+     video（謝謝聆聽前一頁：90 秒介紹影片，滿版、點擊才播放；電腦版 16:9、手機版 9:16，檔案在 assets/video/）
    - ch：所屬章節（對應 chapters 的索引，從 0 開始）；fa：五大流程（0 起始～4 結束）
    ========================================================= */
 
@@ -86,9 +86,10 @@ window.DECK = {
     { type: "pm", ch: 5, p: 35 },
     { type: "pm", ch: 5, p: 36 },
     { type: "pm", ch: 5, p: 37 },
-    { type: "end", ch: 5, p: 38, en: "THANK YOU", title: "謝謝聆聽" },
 
-    /* 最後一頁：介紹影片 */
-    { type: "video", ch: 5, en: "WATCH", title: "90 秒看懂這份報告" }
+    /* 介紹影片（滿版，點擊播放） */
+    { type: "video", ch: 5, title: "90 秒介紹影片" },
+
+    { type: "end", ch: 5, p: 38, en: "THANK YOU", title: "謝謝聆聽" }
   ]
 };

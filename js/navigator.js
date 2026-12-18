@@ -99,6 +99,19 @@
 
   Sidebar.build((n) => go(n));
 
+  // 介紹影片：點畫面才播放（顯示播放器控制列，播放目前版面看得到的那一支）
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest(".vid__play");
+    if (!b) return;
+    const wrap = b.closest(".vid");
+    const v = [...wrap.querySelectorAll("video")].find((x) => getComputedStyle(x).display !== "none");
+    if (!v) return;
+    wrap.classList.add("is-playing");
+    v.controls = true;
+    v.play();
+    v.focus({ preventScroll: true });
+  });
+
   // 右上角的頁面切換點
   document.addEventListener("click", (e) => {
     const b = e.target.closest(".pg-nav [data-go], .is-link[data-go]");
