@@ -2,7 +2,7 @@
    video.css — 介紹影片頁（謝謝聆聽前一頁）
    - 滿版、不放文字；影片完整顯示（contain），四周以深色填滿
    - 電腦版顯示 16:9，手機版（.is-mobile）顯示 9:16
-   - 播放前：整個畫面是播放按鈕（點任一處開始播放）；播放後才出現控制列
+   - 不用瀏覽器內建控制列：暫停時整個畫面是播放按鈕，播放中點畫面即暫停；底部細線顯示進度
    ========================================================= */
 
 .slide--video { background: var(--c-ink); }
@@ -41,6 +41,11 @@
 .vid__play:hover .vid__icon,
 .vid__play:focus-visible .vid__icon { transform: scale(1.08); box-shadow: 0 0 0 22px rgba(179, 25, 66, 0.18), 0 24px 50px -16px rgba(0, 0, 0, 0.55); }
 .vid.is-playing .vid__play { display: none; }
+.vid video { cursor: pointer; outline: none; }
+
+/* 進度線：貼在畫面最底部 */
+.vid__bar { position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: rgba(255, 255, 255, 0.12); pointer-events: none; }
+.vid__bar i { display: block; width: 0; height: 100%; background: var(--c-red); }
 
 /* ---------- 手機版：9:16，底部留給換頁按鈕 ---------- */
 .is-mobile .vid { bottom: 96px; }

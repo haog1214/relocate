@@ -222,7 +222,7 @@
       ${pgNav(s, i)}`;
   }
 
-  /* 介紹影片頁：滿版、不放文字；點畫面任一處才開始播放（電腦版 16:9、手機版 9:16）
+  /* 介紹影片頁：滿版、不放文字；點畫面播放／再點暫停，不用瀏覽器內建控制列（電腦版 16:9、手機版 9:16）
      兩支都 preload="none"，只下載實際播放的那一支；播放邏輯見 js/navigator.js */
   function videoSlide(s, i) {
     const v = (k, label) => `
@@ -236,6 +236,7 @@
         <button type="button" class="vid__play" aria-label="播放介紹影片">
           <span class="vid__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span>
         </button>
+        <div class="vid__bar" aria-hidden="true"><i></i></div>
       </div>`;
   }
 

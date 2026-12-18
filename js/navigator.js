@@ -99,16 +99,23 @@
 
   Sidebar.build((n) => go(n));
 
-  // 介紹影片：點畫面才播放（顯示播放器控制列，播放目前版面看得到的那一支）
+  // 介紹影片：點畫面播放、播放中再點暫停（不顯示瀏覽器內建控制列，底部只有細進度線）
+  const shownVideo = (wrap) => [...wrap.querySelectorAll("video")].find((x) => getComputedStyle(x).display !== "none");
+  const toggleVideo = (v) => (v.paused || v.ended ? v.play() : v.pause());
+  document.querySelectorAll(".vid video").forEach((v) => {
+    const wrap = v.closest(".vid");
+    const bar = wrap.querySelector(".vid__bar i");
+    v.tabIndex = 0;
+    v.addEventListener("play", () => wrap.classList.add("is-playing"));
+    v.addEventListener("pause", () => wrap.classList.remove("is-playing"));
+    v.addEventListener("timeupdate", () => { if (v.duration) bar.style.width = `${(v.currentTime / v.duration) * 100}%`; });
+  });
   document.addEventListener("click", (e) => {
-    const b = e.target.closest(".vid__play");
-    if (!b) return;
-    const wrap = b.closest(".vid");
-    const v = [...wrap.querySelectorAll("video")].find((x) => getComputedStyle(x).display !== "none");
+    const t = e.target.closest(".vid__play, .vid video");
+    if (!t) return;
+    const v = t.matches("video") ? t : shownVideo(t.closest(".vid"));
     if (!v) return;
-    wrap.classList.add("is-playing");
-    v.controls = true;
-    v.play();
+    toggleVideo(v);
     v.focus({ preventScroll: true });
   });
 
@@ -197,8 +204,14 @@
   /* ---------- 鍵盤 ---------- */
   window.addEventListener("keydown", (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
-    // 焦點在影片上時，空白鍵與方向鍵交給影片（播放／暫停、快轉）
-    if (e.target.closest && e.target.closest("video") && [" ", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) return;
+    // 焦點在影片上時：空白鍵＝播放／暫停，左右鍵＝倒退／快轉 5 秒（不換頁）
+    const fv = e.target.closest && e.target.closest(".vid video");
+    if (fv && [" ", "ArrowLeft", "ArrowRight"].includes(e.key)) {
+      e.preventDefault();
+      if (e.key === " ") fv.paused || fv.ended ? fv.play() : fv.pause();
+      else fv.currentTime = Math.max(0, fv.currentTime + (e.key === "ArrowRight" ? 5 : -5));
+      return;
+    }
     switch (e.key) {
       case "ArrowDown":
       case "ArrowRight":
