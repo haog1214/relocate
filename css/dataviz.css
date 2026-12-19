@@ -599,3 +599,6 @@
 .pm .pm-table .pm-tr.is-hot:not(.pm-tr--head) { background: rgba(240, 209, 122, 0.22); }
 .pm .pm-table .pm-tr.is-hot .pm-td:last-child { color: #A87A1C; font-weight: 700; }
 .is-mobile .pm .pm-table.is-dense .pm-th, .is-mobile .pm .pm-table.is-dense .pm-td { padding: 6px 10px; font-size: 13px; }
+
+/* 表格儲存格可用 \n 指定換行位置（例：自製或外購決策欄在「；」後換行） */
+.pm .pm-td { white-space: pre-line; }

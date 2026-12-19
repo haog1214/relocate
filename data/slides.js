@@ -65,6 +65,7 @@ window.DECK = {
     { type: "pm", ch: 2, p: 20 },
     { type: "pm", ch: 2, p: 21 },
     { type: "pm", ch: 2, p: 22 },
+    { type: "pm", ch: 2, p: "22a" }, /* 新增：自製或外購決策表（放在 P.22 採購策略後） */
     { type: "pm", ch: 2, p: 23 },
 
     /* 03 執行（P.24～27） */
