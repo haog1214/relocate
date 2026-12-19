@@ -311,7 +311,7 @@
             { icon: "法", h: "圖紙、BOM、SOP/SIP、ERP", s: "PIC / 技術 / 泰國窗口", tone: "t" },
           ],
         }),
-        one(h("關鍵 RACI 示例")),
+        one(h("OBS分解及 RACI 示例")),
         one({
           t: "table",
           head: ["活動", "A", "R", "C / I"],
