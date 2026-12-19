@@ -56,6 +56,7 @@ window.DECK = {
     { type: "pm", ch: 2, p: 12 },
     { type: "pm", ch: 2, p: 13 },
     { type: "pm", ch: 2, p: 14 },
+    { type: "pm", ch: 2, p: "15a" }, /* 新增：工作包目標成本估算表（放在 P.15 前） */
     { type: "pm", ch: 2, p: 15 },
     { type: "pm", ch: 2, p: 16 },
     { type: "pm", ch: 2, p: 17 },
