@@ -592,3 +592,10 @@
 /* ---------- 縱軸標籤：取消 180° 旋轉（原本字會倒過來），改為正立直書 ---------- */
 .pm .quad__y, .pm .mx__y { transform: none; writing-mode: vertical-rl; text-orientation: upright; letter-spacing: 0.18em; display: flex; align-items: center; justify-content: center; }
 .pm .quad__y i, .pm .mx__y i { font-style: normal; margin-bottom: 6px; }
+
+/* ---------- 列數多的表格（例：2.2.5 CPM 完整表）：壓縮列高；要徑列整列淡金色標示 ---------- */
+.pm .pm-table.is-dense .pm-th, .pm .pm-table.is-dense .pm-td { padding: 4px 16px; font-size: 16.5px; line-height: 1.3; }
+.pm .pm-table.is-dense .pm-th { padding-top: 9px; padding-bottom: 9px; }
+.pm .pm-table .pm-tr.is-hot:not(.pm-tr--head) { background: rgba(240, 209, 122, 0.22); }
+.pm .pm-table .pm-tr.is-hot .pm-td:last-child { color: #A87A1C; font-weight: 700; }
+.is-mobile .pm .pm-table.is-dense .pm-th, .is-mobile .pm .pm-table.is-dense .pm-td { padding: 6px 10px; font-size: 13px; }

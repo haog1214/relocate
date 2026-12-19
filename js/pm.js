@@ -35,7 +35,7 @@
       <header class="head head--pm${intro ? " head--intro" : ""}">
         ${top}
         <h1 class="pm-title split">${esc(d.title)}</h1>
-        ${d.sub ? `<p class="pm-sub fx">${esc(d.sub)}</p>` : ""}
+        ${d.sub ? `<p class="pm-sub${d.subWrap ? " is-wrap" : ""} fx">${esc(d.sub)}</p>` : ""}
       </header>`;
   }
 
@@ -70,10 +70,12 @@
       if (o.strong === c) k += ` is-strong${o.strongTone ? " is-" + o.strongTone : ""}`;
       return `<div class="${k}" role="cell">${esc(v)}</div>`;
     };
+    // hot：[欄位, 值]，該欄等於該值的列整列標色（例：要徑＝是）；dense：列高壓縮，給列數多的表
+    const hot = (r) => (o.hot && r[o.hot[0]] === o.hot[1] ? " is-hot" : "");
     return `
-      <div class="pm-tw"><div class="pm-table" role="table" style="--cols:${o.w};--cols-m:${mobileCols(o.w || "")}">
+      <div class="pm-tw"><div class="pm-table${o.dense ? " is-dense" : ""}" role="table" style="--cols:${o.w};--cols-m:${mobileCols(o.w || "")}">
         <div class="pm-tr pm-tr--head" role="row">${o.head.map((h, c) => `<div class="pm-th${has(o.center, c) ? " is-c" : ""}" role="columnheader">${esc(h)}</div>`).join("")}</div>
-        ${o.rows.map((r) => `<div class="pm-tr" role="row"><i class="pm-tr__glow" aria-hidden="true"></i>${r.map(cell).join("")}</div>`).join("")}
+        ${o.rows.map((r) => `<div class="pm-tr${hot(r)}" role="row"><i class="pm-tr__glow" aria-hidden="true"></i>${r.map(cell).join("")}</div>`).join("")}
       </div></div>`;
   };
 

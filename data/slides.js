@@ -52,6 +52,7 @@ window.DECK = {
     { type: "pm", ch: 2, p: 9 },
     { type: "pm", ch: 2, p: 10 },
     { type: "pm", ch: 2, p: 11 },
+    { type: "pm", ch: 2, p: "12a" }, /* 新增：2.2.5 CPM 完整計算表（放在 P.12 前） */
     { type: "pm", ch: 2, p: 12 },
     { type: "pm", ch: 2, p: 13 },
     { type: "pm", ch: 2, p: 14 },

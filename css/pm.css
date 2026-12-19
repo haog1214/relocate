@@ -49,6 +49,7 @@
 .head--pm:not(.head--intro) .pm-title { margin-top: 54px; }
 .pm-title { color: var(--c-navy); font-family: var(--f-body); font-weight: 700; font-size: 42px; line-height: 1.25; letter-spacing: 0.03em; white-space: nowrap; }
 .pm-sub { margin-top: 10px; font-size: 18px; letter-spacing: 0.04em; color: var(--c-gray); white-space: nowrap; }
+.pm-sub.is-wrap { white-space: normal; max-width: 1400px; line-height: 1.6; }
 .pm-tag { display: inline-grid; place-items: center; height: 28px; padding: 0 14px; border-radius: 14px; font-family: var(--f-body); font-weight: 700; font-size: 15px; letter-spacing: 0.12em; color: var(--c-white); white-space: nowrap; }
 
 .slide--pm-dark .pg-nav__dot { border-color: rgba(255, 255, 255, 0.9); }
