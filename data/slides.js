@@ -29,7 +29,7 @@ window.DECK = {
     { type: "cover" },
 
     /* 開場：團隊影片（封面後第一頁，進入即有聲自動播放） */
-    { type: "clip", ch: 0, src: "assets/video/group-four-hd.mp4", title: "TEAM FOUR 團隊影片" },
+    { type: "clip", ch: 0, src: "assets/video/group-four.mp4", poster: "assets/video/group-four-poster.jpg", title: "TEAM FOUR 團隊影片" },
 
     /* 簡報大綱：專案概要（P.1）、工作分工、專案定義（P.2）、專案主線（P.3） */
     { type: "pm", ch: 0, p: 1 },

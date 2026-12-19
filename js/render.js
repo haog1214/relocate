@@ -225,7 +225,7 @@
   /* 團隊影片頁（clip）：滿版、進入即自動播放，不顯示控制列、播放按鈕與右上角頁面點；播放／暫停由 navigator.js 的 media() 控制 */
   function clipSlide(s, i) {
     return `
-      <video class="clip" src="${esc(s.src)}" preload="auto" playsinline webkit-playsinline disablepictureinpicture disableremoteplayback controlslist="nodownload nofullscreen noremoteplayback" aria-label="${esc(s.title)}"></video>
+      <video class="clip" src="${esc(s.src)}"${s.poster ? ` poster="${esc(s.poster)}"` : ""} preload="auto" playsinline webkit-playsinline disablepictureinpicture disableremoteplayback controlslist="nodownload nofullscreen noremoteplayback" aria-label="${esc(s.title)}"></video>
       <h2 class="sr-only">${esc(s.title)}</h2>`;
   }
 

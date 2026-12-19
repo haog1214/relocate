@@ -36,7 +36,7 @@
       if (p && p.catch) p.catch(() => {});
     });
   }
-  ["pointerdown", "keydown", "touchend"].forEach((t) => window.addEventListener(t, unlockClips, { capture: true, passive: true }));
+  ["click", "keydown", "touchend"].forEach((t) => window.addEventListener(t, unlockClips, { capture: true, passive: true }));
 
   function playWithSound(v) {
     v.muted = false;
@@ -71,6 +71,16 @@
   }
   window.addEventListener("keydown", soundFirst, true);
   window.addEventListener("click", soundFirst, true);
+  // 手機：影片若被瀏覽器擋下或已播完，點一下影片畫面就從頭有聲播放（手機點畫面本來就不換頁）
+  document.addEventListener("click", (e) => {
+    if (!Stage.mobile || !e.isTrusted || !e.target.closest(".slide--clip")) return;
+    const v = slideEls[cur] && slideEls[cur].querySelector("video.clip");
+    if (!v || !(v.paused || v.ended || v.muted)) return;
+    v.dataset.needSound = "";
+    v.muted = false;
+    if (v.ended) v.currentTime = 0;
+    v.play().catch(() => {});
+  });
 
   const chapterOf = (i) => (i === 0 ? -1 : D.slides[i].ch);
 
